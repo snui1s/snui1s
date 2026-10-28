@@ -2,10 +2,10 @@
 
 # Hi there, I’m Pawee Indulakshana
 
-> _"Chillin at Lumphini Park."_
+> _Chillin at Lumphini Park._
 
-I'm a **Junior AI Engineer** based in **Bangkok, Thailand**.  
-I don't just write code, I build tools that solve real-world problems.
+I'm a **AI Engineer** based in **Bangkok, Thailand**.  
+I don't just write code, I build tools that solve nobody problems.
 
 ---
 
@@ -13,9 +13,9 @@ I don't just write code, I build tools that solve real-world problems.
 
 ### About Me
 
-I spend my days cookin between **Data Science** and **Full-Stack Development**. But honestly, I’m working toward becoming a **Product Manager** who actually knows how to build the products I want.
+I spend my days cookin between **Data Science** and **Full-Stack Development**. But honestly, I’m working toward becoming a **Product Manager** who actually knows how to build the products I want it to be.
 
-I love building tools that solve real-world frustrations, like **Raku** and **Skrut**. Whenever I find a problem that I think can be fixed with code, I don't hesitate to build it.
+I love building tools that solve my frustrations. Whenever I find a problem that I think can be fixed with code, I don't hesitate to build it.
 
 
 ### Open Source
