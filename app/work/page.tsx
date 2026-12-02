@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
+import { roomMetadata } from "@/lib/metadata";
 import { PROJECTS } from "@/app/data/projects";
-import { ROOMS } from "@/app/data/rooms";
 import { RoomShell } from "@/components/room/RoomShell";
 import { Frame, IndexCard, Signboard } from "@/components/room/parts";
 import { splitProjects } from "@/lib/projects";
 
-export const metadata: Metadata = { title: ROOMS.work.label, description: ROOMS.work.description };
+export const metadata: Metadata = roomMetadata("work");
 
 const FRAME_COLORS = ["#4502ab", "#ff4b3e", "#8466dc"];
 const FRAME_TILTS = [-2, 1.6, -1];

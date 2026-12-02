@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
+import { roomMetadata } from "@/lib/metadata";
 import { PROFILE } from "@/app/data/profile";
-import { ROOMS } from "@/app/data/rooms";
 import { CopyEmail } from "@/components/room/CopyEmail";
 import { RoomShell } from "@/components/room/RoomShell";
 import { Postcard, Signboard } from "@/components/room/parts";
 import { TipLink } from "@/components/room/TipLink";
 
-export const metadata: Metadata = { title: ROOMS.contact.label, description: ROOMS.contact.description };
+export const metadata: Metadata = roomMetadata("contact");
 
 export default function ContactRoom() {
   const line = PROFILE.openToWork ? "Open to AI Engineer roles. Email is the fastest way to reach me." : "Say hi. Email is the fastest way to reach me.";

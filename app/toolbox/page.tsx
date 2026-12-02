@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { ROOMS } from "@/app/data/rooms";
+import { roomMetadata } from "@/lib/metadata";
 import { SKILLS } from "@/app/data/skills";
 import { RoomShell } from "@/components/room/RoomShell";
 import { Paper, Signboard } from "@/components/room/parts";
 
-export const metadata: Metadata = { title: ROOMS.toolbox.label, description: ROOMS.toolbox.description };
+export const metadata: Metadata = roomMetadata("toolbox");
 
 export default function ToolboxRoom() {
   return (

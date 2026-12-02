@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
+import { roomMetadata } from "@/lib/metadata";
 import { CURRENT_JOB, PAST_ROLES } from "@/app/data/experience";
-import { ROOMS } from "@/app/data/rooms";
 import { RoomShell } from "@/components/room/RoomShell";
 import { Chips, Note, Paper, Signboard } from "@/components/room/parts";
 
-export const metadata: Metadata = { title: ROOMS.experience.label, description: ROOMS.experience.description };
+export const metadata: Metadata = roomMetadata("experience");
 
 const NOTE_COLORS = ["#ffd9d4", "#e4d6ff", "#fff6ea"];
 const NOTE_TILTS = [-1.5, 1.2, -0.8];

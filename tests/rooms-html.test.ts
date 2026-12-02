@@ -34,6 +34,10 @@ test("contact: no résumé, openToWork off copy", () => {
   expect(h).toContain("mailto:p.indulakshana@gmail.com");
 });
 
+test.each([["work", "Work"], ["experience", "Experience"], ["toolbox", "Toolbox"], ["about", "About"], ["contact", "Contact"]])("%s has its own Open Graph title (spec §5)", (id, label) => {
+  expect(page(id)).toContain(`<meta property="og:title" content="${label} — Pawee Indulakshana"`);
+});
+
 test.each(["work", "experience", "toolbox", "about", "contact"])("%s has exit and place bar", (id) => {
   const h = page(id);
   expect(h).toContain("Back to the city");

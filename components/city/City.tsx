@@ -7,7 +7,7 @@ import { PROFILE } from "@/app/data/profile";
 import { ROOMS, ROOM_ORDER } from "@/app/data/rooms";
 import type { RoomId } from "@/app/data/types";
 import { roomForHash } from "@/lib/legacy-hash";
-import { approach, createWalkGuard, DIVE_MS, doorOrigin, drift, layerOffset, motionPlan, takeRememberedRoom } from "@/lib/motion";
+import { approach, createWalkGuard, DIVE_MS, doorOrigin, drift, layerOffset, motionPlan, once, takeRememberedRoom } from "@/lib/motion";
 import { PlaceBar } from "../PlaceBar";
 import { BoilImage } from "./BoilImage";
 import { Building } from "./Building";
@@ -19,14 +19,18 @@ export function City() {
   const router = useRouter();
   const worldRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
+  const zoomRef = useRef<HTMLDivElement>(null);
   const layerRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const streetOffset = useRef({ x: 0, y: 0 });
   const guard = useRef(createWalkGuard());
+  const takeBack = useRef(once(takeRememberedRoom));
   const [hot, setHot] = useState<RoomId | null>(null);
   const [washOn, setWashOn] = useState(false);
 
+  /** The door's on-screen spot, including where parallax has moved the street right now. */
   const originFor = (id: RoomId) => {
     const stage = stageRef.current!;
-    return doorOrigin(ART.buildings[id].door, ART.scene, { width: stage.clientWidth, height: stage.clientHeight });
+    return doorOrigin(ART.buildings[id].door, ART.scene, { width: stage.clientWidth, height: stage.clientHeight }, streetOffset.current);
   };
 
   // Coming back from a room: start zoomed into its door, then zoom out. Old #anchors go to their room.
@@ -36,18 +40,20 @@ export function City() {
       router.replace(ROOMS[legacy].path);
       return;
     }
-    const back = takeRememberedRoom();
-    const stage = stageRef.current;
-    if (!back || !stage || !currentPlan().dive) return;
-    stage.style.transformOrigin = originFor(back);
-    stage.classList.add("no-transition", "stage-dive");
-    const raf = requestAnimationFrame(() =>
-      requestAnimationFrame(() => {
-        stage.classList.remove("no-transition");
-        stage.classList.remove("stage-dive");
-      }),
-    );
-    return () => cancelAnimationFrame(raf);
+    const back = takeBack.current();
+    const zoom = zoomRef.current;
+    if (!back || !zoom || !currentPlan().dive) return;
+    zoom.style.transformOrigin = originFor(back);
+    zoom.classList.add("no-transition", "stage-dive");
+    let inner = 0;
+    const outer = requestAnimationFrame(() => {
+      inner = requestAnimationFrame(() => zoom.classList.remove("no-transition", "stage-dive"));
+    });
+    return () => {
+      cancelAnimationFrame(outer);
+      cancelAnimationFrame(inner);
+      zoom.classList.remove("no-transition", "stage-dive");
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -71,6 +77,7 @@ export function City() {
       const sc = world.scrollLeft - start;
       ART.layers.forEach((layer, i) => {
         const o = layerOffset(layer.depth, { x: cx, y: cy }, sc);
+        if (layer.id === "street") streetOffset.current = o;
         const el = layerRefs.current[i];
         if (el) el.style.transform = `translate3d(${o.x.toFixed(2)}px, ${o.y.toFixed(2)}px, 0)`;
       });
@@ -97,9 +104,9 @@ export function City() {
     e.preventDefault();
     if (!guard.current()) return;
     document.documentElement.style.setProperty("--wall", ROOMS[id].wall);
-    const stage = stageRef.current!;
-    stage.style.transformOrigin = originFor(id);
-    stage.classList.add("stage-dive");
+    const zoom = zoomRef.current!;
+    zoom.style.transformOrigin = originFor(id);
+    zoom.classList.add("stage-dive");
     setWashOn(true);
     setTimeout(() => router.push(ROOMS[id].path), DIVE_MS);
   };
@@ -108,6 +115,7 @@ export function City() {
     <>
       <div className="world" ref={worldRef}>
         <div className="stage" ref={stageRef}>
+          <div className="zoom" ref={zoomRef}>
           <div className="scene">
             {ART.layers.map((layer, i) => (
               <div key={layer.id} className="layer" ref={(el) => void (layerRefs.current[i] = el)}>
@@ -126,6 +134,7 @@ export function City() {
                 {layer.id === "front" && <FrontSprites />}
               </div>
             ))}
+          </div>
           </div>
         </div>
       </div>

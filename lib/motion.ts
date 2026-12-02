@@ -40,9 +40,28 @@ export function coverFit(scene: { width: number; height: number }, stage: { widt
   return { scale, offsetX: (stage.width - scene.width * scale) / 2, offsetY: stage.height - scene.height * scale };
 }
 
-export function doorOrigin(door: { x: number; y: number }, scene: { width: number; height: number }, stage: { width: number; height: number }): string {
+/** Where the door is on the stage, in px. `layer` is the street layer's current parallax offset. */
+export function doorOrigin(
+  door: { x: number; y: number },
+  scene: { width: number; height: number },
+  stage: { width: number; height: number },
+  layer: { x: number; y: number } = { x: 0, y: 0 },
+): string {
   const { scale, offsetX, offsetY } = coverFit(scene, stage);
-  return `${(door.x * scale + offsetX).toFixed(1)}px ${(door.y * scale + offsetY).toFixed(1)}px`;
+  return `${(door.x * scale + offsetX + layer.x).toFixed(1)}px ${(door.y * scale + offsetY + layer.y).toFixed(1)}px`;
+}
+
+/** Run fn once and replay its result (effects run twice under React StrictMode). */
+export function once<T>(fn: () => T): () => T {
+  let done = false;
+  let value: T;
+  return () => {
+    if (!done) {
+      value = fn();
+      done = true;
+    }
+    return value;
+  };
 }
 
 const session = (): Storage | undefined => {

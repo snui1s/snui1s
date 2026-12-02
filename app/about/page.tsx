@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
+import { roomMetadata } from "@/lib/metadata";
 import Image from "next/image";
 import { PROFILE } from "@/app/data/profile";
-import { ROOMS } from "@/app/data/rooms";
 import { RoomShell } from "@/components/room/RoomShell";
 import { Note, Paper, Signboard } from "@/components/room/parts";
 
-export const metadata: Metadata = { title: ROOMS.about.label, description: ROOMS.about.description };
+export const metadata: Metadata = roomMetadata("about");
 
 export default function AboutRoom() {
   return (

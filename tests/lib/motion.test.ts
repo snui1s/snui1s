@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { approach, createWalkGuard, doorOrigin, layerOffset, motionPlan, rememberRoom, takeRememberedRoom } from "@/lib/motion";
+import { approach, createWalkGuard, doorOrigin, layerOffset, motionPlan, once, rememberRoom, takeRememberedRoom } from "@/lib/motion";
 
 test("front layer moves most, sky not at all", () => {
   const still = layerOffset(0, { x: 1, y: 1 }, 0);
@@ -33,6 +33,18 @@ test("walk guard lets one walk through", () => {
 test("door origin under cover/bottom fit", () => {
   // stage 1440×860: scale = max(1440/1600, 860/900) = 0.9556; scene width 1528.9, offsetX = -44.4; anchored bottom → offsetY = 0
   expect(doorOrigin({ x: 800, y: 450 }, { width: 1600, height: 900 }, { width: 1440, height: 860 })).toBe("720.0px 430.0px");
+});
+
+test("door origin follows the street layer's parallax offset (review: zoom missed the door)", () => {
+  expect(doorOrigin({ x: 800, y: 450 }, { width: 1600, height: 900 }, { width: 1440, height: 860 }, { x: 76, y: -10 })).toBe("796.0px 420.0px");
+});
+
+test("once() runs its function a single time and replays the result (review: StrictMode lost the return zoom)", () => {
+  let calls = 0;
+  const take = once(() => (++calls, "about"));
+  expect(take()).toBe("about");
+  expect(take()).toBe("about");
+  expect(calls).toBe(1);
 });
 
 test("room memory round-trips and clears", () => {
