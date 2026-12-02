@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pawee — City mock (hand-drawn)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --grape: #4502ab;
+    --coral: #ff4b3e;
+    --ink: #13081f;
+    --cream: #fff6ea;
+    --paper: #fffaf2;
+    --line-dark: rgba(19, 8, 31, 0.10);
+    --display: "Bricolage Grotesque", "Arial Black", system-ui, sans-serif;
+    --sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --shadow:
+      0 1px 2px rgba(19, 8, 31, 0.12),
+      0 10px 22px -8px rgba(19, 8, 31, 0.28),
+      0 36px 60px -28px rgba(19, 8, 31, 0.40); /* 25 */
+    --rough: 6px 14px 8px 16px / 14px 7px 16px 9px; /* uneven corners = hand-cut paper */
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { background: #1d0748; color: var(--ink); font: 400 17px/1.5 var(--sans); -webkit-font-smoothing: antialiased; overflow: hidden; }
+
+  /* ---------- city ---------- */
+  .world { position: fixed; inset: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+  .world::-webkit-scrollbar { display: none; }
+  .stage { position: relative; width: 100%; height: 100svh; min-height: 620px; overflow: hidden; transition: transform 680ms cubic-bezier(.65,0,.35,1); }
+  @media (max-width: 760px) { .stage { width: 1500px; } }
+  .stage.dive { transform: scale(3.6); }
+  .layer { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; will-change: transform; }
+  .layer .place { pointer-events: auto; }
+
+  .grain { position: fixed; inset: 0; pointer-events: none; z-index: 9; opacity: 0.32; mix-blend-mode: soft-light;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+  .title { position: fixed; top: max(6vh, 36px); left: 0; right: 0; text-align: center; color: var(--cream); z-index: 3; pointer-events: none; padding-inline: 20px; }
+  .title h1 { font: 600 clamp(30px, 5.2vw, 72px)/1.1 var(--display); letter-spacing: 0.12em; text-transform: uppercase; }
+  .title p { margin-top: 10px; font: 500 clamp(13px, 1.3vw, 16px)/1.4 var(--sans); letter-spacing: 0.08em; color: rgba(255,246,234,0.8); }
+  .hint { display: inline-flex; align-items: center; gap: 8px; margin-top: 18px; padding: 8px 16px; border-radius: 999px; background: rgba(19,8,31,0.35); border: 1px solid rgba(255,255,255,0.14); font: 500 14px/1.3 var(--sans); }
+  .hint i { width: 8px; height: 8px; border-radius: 50%; background: var(--coral); animation: pulse 1.6s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: 0.3; transform: scale(0.8); } }
+
+  .place { cursor: pointer; outline: none; }
+  .place .bld { transition: transform 240ms cubic-bezier(.2,.8,.2,1); }
+  .place .shadow { transition: opacity 240ms ease-out; }
+  .place:hover .bld, .place:focus-visible .bld, .place.hot .bld { transform: translateY(-12px); }
+  .place:hover .shadow, .place:focus-visible .shadow, .place.hot .shadow { opacity: 0.5; }
+  .place:hover .wd, .place:focus-visible .wd, .place.hot .wd { fill: #fff6ea; }
+  .place:focus-visible .hit { stroke: var(--cream); stroke-width: 3; stroke-dasharray: 8 8; }
+
+  .cloud { animation: drift 24s ease-in-out infinite alternate; }
+  .cloud.c2 { animation-duration: 32s; animation-delay: -9s; }
+  @keyframes drift { from { transform: translateX(-40px); } to { transform: translateX(40px); } }
+  .plane { animation: fly 46s linear infinite; }
+  @keyframes fly { from { transform: translateX(-520px); } to { transform: translateX(2100px); } }
+  .bob { animation: bob 7s ease-in-out infinite alternate; }
+  .bob.d2 { animation-duration: 9s; animation-delay: -3s; } .bob.d3 { animation-duration: 6s; animation-delay: -5s; }
+  @keyframes bob { to { transform: translateY(-16px); } }
+  .gear { transform-box: fill-box; transform-origin: center; animation: spin 9s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .smoke { animation: rise 4s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+  .smoke.s2 { animation-delay: -1.3s; } .smoke.s3 { animation-delay: -2.6s; }
+  @keyframes rise { from { transform: translateY(0) scale(0.7); opacity: 0.8; } to { transform: translateY(-70px) scale(1.4); opacity: 0; } }
+  .walk { animation: walk 16s linear infinite alternate; }
+  .walk.w2 { animation-duration: 22s; animation-delay: -6s; }
+  @keyframes walk { to { transform: translateX(140px); } }
+  .flap { animation: flap 0.5s steps(1) infinite; }
+  @keyframes flap { 50% { transform: scaleY(-0.6); } }
+  .birds { animation: fly 60s linear infinite; animation-delay: -20s; }
+  .wave { transform-box: fill-box; transform-origin: bottom center; animation: wave 1.2s ease-in-out infinite alternate; }
+  @keyframes wave { from { transform: rotate(-20deg); } to { transform: rotate(25deg); } }
+  .blink { animation: blink 3s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0.25; } }
+
+  .map { position: fixed; left: 50%; bottom: 18px; translate: -50% 0; z-index: 4; display: flex; gap: 4px; padding: 6px; border-radius: 999px; background: var(--ink); box-shadow: var(--shadow); max-width: calc(100vw - 24px); overflow-x: auto; scrollbar-width: none; }
+  .map[hidden] { display: none; }
+  .map button { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: transparent; color: var(--cream); font: 600 15px/1 var(--sans); cursor: pointer; transition: transform 120ms ease-out, background-color 120ms ease-out; }
+  .map button:hover, .map button:focus-visible { background: #2a1d40; outline: none; }
+  .map button:active { transform: scale(0.97); }
+  .map b { width: 8px; height: 8px; border-radius: 50%; background: var(--coral); }
+  @media (max-width: 560px) { .map button { padding: 0 12px; font-size: 14px; } }
+
+  /* the colour you "pass through" while walking in */
+  .fade { position: fixed; inset: 0; z-index: 5; pointer-events: none; background: var(--wall, #efe7ff); opacity: 0; transition: opacity 260ms ease-out; }
+  .fade.on { opacity: 1; transition: opacity 380ms ease-in 300ms; }
+
+  /* ---------- rooms ---------- */
+  .room { position: fixed; inset: 0; z-index: 6; overflow-y: auto; opacity: 0; transform: scale(0.97); transition: opacity 320ms ease-out, transform 320ms ease-out; } /* 1 */
+  .room.in { opacity: 1; transform: none; }
+  .room[hidden] { display: none; }
+  .room-bg { position: fixed; inset: 0; width: 100%; height: 100%; }
+  .room-content { position: relative; max-width: 1080px; margin: 0 auto; padding: clamp(96px, 14vh, 140px) 24px 120px; }
+  .exit { position: fixed; top: 18px; left: 18px; z-index: 7; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--ink); color: var(--cream); font: 600 15px/1 var(--sans); cursor: pointer; box-shadow: var(--shadow); transition: transform 120ms ease-out; }
+  .exit:active { transform: scale(0.97); }
+
+  .signboard { position: relative; display: inline-block; margin-top: 30px; rotate: -2deg; }
+  .signboard::before, .signboard::after { content: ""; position: absolute; top: -34px; width: 3px; height: 36px; background: #3a1a8c; }
+  .signboard::before { left: 24%; } .signboard::after { right: 24%; }
+  .signboard h2 { font: 800 clamp(44px, 6.4vw, 76px)/1.1 var(--display); letter-spacing: -0.03em; color: var(--cream); background: var(--coral); padding: 8px 30px 14px; border-radius: var(--rough); box-shadow: var(--shadow); outline: none; }
+  .wall-text { margin-top: 26px; max-width: 56ch; font-size: 19px; line-height: 1.5; color: #3c3249; } /* 12 */
+
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+  .chip { font: 500 13px/1 var(--sans); padding: 7px 11px; border-radius: 999px; background: rgba(69,2,171,0.08); color: var(--grape); }
+  .num { font-variant-numeric: tabular-nums; } /* 27 */
+
+  /* work room: framed pictures on strings */
+  .frames { display: grid; gap: 64px 40px; margin-top: 86px; }
+  @media (min-width: 860px) { .frames { grid-template-columns: repeat(3, 1fr); } }
+  .frame { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 22px; color: var(--ink); text-decoration: none; background: var(--paper); border: 12px solid var(--fc); border-radius: 5px 8px 6px 9px / 8px 5px 9px 6px; box-shadow: var(--shadow); rotate: var(--r); transform-origin: 50% -44px; transition: rotate 300ms cubic-bezier(.2,.8,.2,1), transform 300ms cubic-bezier(.2,.8,.2,1); }
+  .frame::before { content: ""; position: absolute; left: 22%; right: 22%; top: -56px; height: 46px;
+    background: linear-gradient(to top right, transparent calc(50% - 1.5px), #3a1a8c calc(50% - 1.5px) calc(50% + 1.5px), transparent calc(50% + 1.5px)) left / 50% 100% no-repeat,
+                linear-gradient(to top left, transparent calc(50% - 1.5px), #3a1a8c calc(50% - 1.5px) calc(50% + 1.5px), transparent calc(50% + 1.5px)) right / 50% 100% no-repeat; }
+  .frame::after { content: ""; position: absolute; left: 50%; top: -62px; width: 12px; height: 12px; translate: -50% 0; border-radius: 50%; background: #3a1a8c; }
+  .frame:hover, .frame:focus-visible { rotate: 0deg; transform: translateY(-6px); outline: none; }
+  .frame:active { transform: scale(0.97); }
+  .frame .no { font: 800 15px/1 var(--display); color: var(--fc); }
+  .frame h3 { font: 800 26px/1.15 var(--display); letter-spacing: -0.01em; }
+  .frame p { font-size: 15px; line-height: 1.45; color: #3c3249; }
+  .frame .chips { margin-top: auto; padding-top: 4px; }
+  .shelf { position: relative; display: grid; gap: 16px; margin-top: 72px; padding-bottom: 22px; }
+  @media (min-width: 640px) { .shelf { grid-template-columns: repeat(4, 1fr); } }
+  .shelf::after { content: ""; position: absolute; left: -24px; right: -24px; bottom: 0; height: 18px; background: #8466dc; border-radius: 4px 6px 5px 7px; box-shadow: 0 10px 18px -8px rgba(19,8,31,.45); }
+  .index { display: block; padding: 14px 16px; background: var(--paper); border-top: 6px solid var(--coral); border-radius: var(--rough); box-shadow: var(--shadow); color: var(--ink); text-decoration: none; rotate: var(--r, 0deg); transition: transform 200ms ease-out; }
+  .index:hover { transform: translateY(-6px); } .index:active { transform: scale(0.97); }
+  .index b { display: block; font: 800 18px/1.25 var(--display); }
+  .index span { font-size: 14px; color: #5b4f6b; }
+
+  /* other rooms: papers taped to the wall, sticky notes */
+  .paper { position: relative; margin-top: 56px; padding: clamp(22px, 4vw, 40px); background: var(--paper); border-radius: var(--rough); box-shadow: var(--shadow); rotate: -0.6deg; }
+  .paper::before { content: ""; position: absolute; top: -14px; left: 50%; width: 120px; height: 28px; translate: -50% 0; rotate: -3deg; background: rgba(255, 75, 62, 0.45); border-radius: 2px; }
+  .paper h3 { font: 800 26px/1.2 var(--display); }
+  .row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .date { color: #6b5f7c; font-size: 15px; font-variant-numeric: tabular-nums; }
+  .now { font: 800 13px/1 var(--display); padding: 7px 12px; border-radius: 999px; background: var(--coral); }
+  .sub { margin-top: 22px; padding-top: 20px; border-top: 1px dashed rgba(19,8,31,.18); }
+  .sub h4 { font: 800 19px/1.25 var(--display); color: var(--grape); }
+  .sub ul { margin-top: 10px; padding-left: 18px; display: grid; gap: 6px; color: #3c3249; }
+  .sub li { line-height: 1.5; max-width: 62ch; }
+  .notes { display: grid; gap: 22px; margin-top: 44px; }
+  @media (min-width: 640px) { .notes { grid-template-columns: repeat(3, 1fr); } }
+  .note { padding: 20px; background: var(--nc, #ffd9d4); border-radius: 3px 5px 4px 6px; box-shadow: var(--shadow); rotate: var(--r, 1deg); }
+  .note b { display: block; font: 800 18px/1.25 var(--display); margin-top: 4px; }
+  .note p { font-size: 14px; color: #3c3249; margin-top: 4px; }
+  .groups { display: grid; gap: 26px; }
+  @media (min-width: 640px) { .groups { grid-template-columns: repeat(2, 1fr); } }
+  .groups h4 { font: 600 13px/1.3 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; color: #6b5f7c; }
+  .groups ul { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .groups li { font: 600 15px/1.3 var(--sans); padding: 9px 16px; border-radius: 999px; background: #fff; border: 1px solid var(--line-dark); transition: transform 150ms ease-out; }
+  .groups li:hover { transform: rotate(-3deg); }
+  .quote { font: 800 clamp(26px, 3.6vw, 36px)/1.2 var(--display); letter-spacing: -0.02em; }
+  .quote em { font-style: normal; background: var(--coral); padding: 0 6px; border-radius: 6px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  .lead { margin-top: 14px; max-width: 58ch; color: #4a3f5a; font-size: 18px; line-height: 1.5; }
+  .postcard { display: grid; gap: 28px; }
+  @media (min-width: 760px) { .postcard { grid-template-columns: 1.4fr 1fr; } .postcard > div + div { border-left: 1px dashed rgba(19,8,31,.25); padding-left: 28px; } }
+  .stamp { position: absolute; top: 22px; right: 22px; width: 74px; height: 88px; display: grid; place-items: center; background: var(--grape); color: var(--cream); font: 800 26px/1 var(--display); outline: 3px dashed var(--paper); outline-offset: -7px; rotate: 6deg; }
+  .big { font: 800 clamp(60px, 10vw, 112px)/0.95 var(--display); letter-spacing: -0.05em; color: var(--grape); }
+  .big span { color: var(--coral); }
+  .email { margin-top: 24px; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px; border-radius: 999px; background: var(--ink); max-width: 100%; }
+  .email a { color: var(--cream); text-decoration: none; font: 600 clamp(16px, 2vw, 19px)/1.3 var(--sans); padding: 8px 14px; overflow-wrap: anywhere; }
+  .btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 999px; border: 0; background: var(--coral); color: var(--ink); font: 600 15px/1 var(--sans); cursor: pointer; text-decoration: none; transition: transform 120ms ease-out; }
+  .btn:active { transform: scale(0.97); }
+  .btn.light { background: #fff; border: 1px solid var(--line-dark); }
+  .email.shake { animation: shake 360ms ease-out; } /* 3 */
+  @keyframes shake { 0%{transform:translateX(0)} 17%{transform:translateX(-10px)} 33%{transform:translateX(10px)} 50%{transform:translateX(-6px)} 67%{transform:translateX(6px)} 83%{transform:translateX(-3px)} 100%{transform:translateX(0)} }
+  .socials { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+  [data-tip] { position: relative; }
+  .tip { position: absolute; bottom: calc(100% + 10px); left: 50%; transform: translate(-50%, 4px); white-space: nowrap; font: 500 13px/1.3 var(--sans); padding: 8px 12px; border-radius: 10px; background: var(--ink); color: var(--cream); opacity: 0; pointer-events: none; transition: opacity 120ms ease-out, transform 120ms ease-out; }
+  [data-tip].show .tip { opacity: 1; transform: translate(-50%, 0); }
+  .instant .tip { transition: none; } /* 8 */
+
+  @media (prefers-reduced-motion: reduce) {
+    .cloud, .plane, .gear, .smoke, .blink, .bob, .walk, .flap, .birds, .wave, .hint i { animation: none; }
+    *, *::before, *::after { transition-duration: 0ms !important; transition-delay: 0ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="world" id="world">
+  <div class="stage" id="stage">
+    <svg class="layer" data-p="0" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#1d0748"/><stop offset="0.42" stop-color="#4502ab"/>
+          <stop offset="0.74" stop-color="#8b5fe8"/><stop offset="1" stop-color="#cdb6ff"/>
+        </linearGradient>
+        <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(38)">
+          <line x1="0" y1="0" x2="0" y2="7" stroke="#3a1a8c" stroke-width="1.6" opacity=".3"/>
+        </pattern>
+        <pattern id="dots" width="9" height="9" patternUnits="userSpaceOnUse">
+          <circle cx="2" cy="2" r="1.3" fill="#3a1a8c" opacity=".22"/><circle cx="6.5" cy="6.5" r="1" fill="#3a1a8c" opacity=".16"/>
+        </pattern>
+        <!-- the "hand" : wobbles every edge; the seed is swapped a few times a second so lines quietly boil -->
+        <filter id="wob" x="-3%" y="-3%" width="106%" height="106%">
+          <feTurbulence class="boil" type="fractalNoise" baseFrequency="0.032" numOctaves="2" seed="1" result="n"/>
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
+        <filter id="blur6" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+      </defs>
+      <rect x="-200" y="-100" width="2000" height="1100" fill="url(#sky)"/>
+      <g fill="#fff6ea">
+        <circle cx="120" cy="80" r="2" opacity=".7"/><circle cx="340" cy="40" r="1.5" opacity=".5"/><circle cx="520" cy="110" r="2" opacity=".6"/>
+        <circle cx="760" cy="60" r="1.5" opacity=".5"/><circle cx="980" cy="30" r="2" opacity=".7"/><circle cx="1180" cy="90" r="1.5" opacity=".5"/>
+        <circle cx="1420" cy="50" r="2" opacity=".6"/><circle cx="1540" cy="130" r="1.5" opacity=".5"/>
+      </g>
+      <g filter="url(#wob)">
+        <circle cx="1250" cy="300" r="120" fill="#ff4b3e" opacity=".14"/>
+        <circle cx="1250" cy="300" r="70" fill="#ff4b3e"/>
+        <path d="M1200 280 q50 -22 100 0 M1196 310 q54 -20 108 0" stroke="#ff8a80" stroke-width="4" fill="none" opacity=".7"/>
+      </g>
+    </svg>
+
+    <svg class="layer" data-p="0.08" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <g filter="url(#wob)">
+        <polygon points="-150,640 200,500 380,590 540,450 720,590 900,470 1100,590 1260,460 1440,580 1750,480 1750,800 -150,800" fill="#b9a0f5" opacity=".55"/>
+        <polygon points="-150,700 140,560 260,630 420,500 560,630 700,520 880,650 1020,540 1180,640 1320,520 1480,630 1750,540 1750,800 -150,800" fill="#9d7fe6" opacity=".65"/>
+        <polygon points="-150,700 140,560 260,630 420,500 560,630 700,520 880,650 1020,540 1180,640 1320,520 1480,630 1750,540 1750,800 -150,800" fill="url(#dots)"/>
+        <g class="cloud" fill="#e4d6ff" opacity=".85">
+          <path d="M70 312 q10 -26 40 -22 q14 -24 46 -14 q22 -20 50 -2 q30 -6 40 18 q30 4 24 20 z"/>
+          <path d="M560 392 q8 -20 34 -16 q16 -20 44 -8 q28 -10 42 10 q28 0 30 14 z"/>
+        </g>
+        <g class="cloud c2" fill="#cbb6ff" opacity=".7">
+          <path d="M1330 212 q12 -24 42 -20 q18 -22 50 -8 q26 -12 44 8 q30 2 32 20 z"/>
+          <path d="M980 430 q10 -18 34 -14 q18 -16 40 -4 q24 -4 30 18 z"/>
+        </g>
+        <g class="plane">
+          <g transform="translate(0 140)">
+            <path d="M0 -12 h190 l-6 13 l6 13 h-190 z" fill="#ff4b3e"/>
+            <text x="95" y="6" text-anchor="middle" font-family="Inter, sans-serif" font-weight="700" font-size="12" letter-spacing="2" fill="#fff6ea">OPEN TO AI ROLES</text>
+            <path d="M190 1 q18 -4 36 0" stroke="#fff6ea" stroke-width="1.5" fill="none"/>
+            <path d="M226 -6 h52 q14 2 12 9 q-2 7 -14 7 h-50 z" fill="#fff6ea"/>
+            <path d="M248 -6 l10 -14 h8 l-4 14 z M244 10 l10 12 h8 l-4 -12 z" fill="#cbb6ff"/>
+          </g>
+        </g>
+        <g class="birds" fill="none" stroke="#13081f" stroke-width="2" stroke-linecap="round">
+          <g transform="translate(200 250)"><path class="flap" d="M0 0 q6 -6 12 0 q6 -6 12 0"/></g>
+          <g transform="translate(236 236)"><path class="flap" d="M0 0 q5 -5 10 0 q5 -5 10 0" style="animation-delay:-.2s"/></g>
+          <g transform="translate(222 270)"><path class="flap" d="M0 0 q4 -4 8 0 q4 -4 8 0" style="animation-delay:-.35s"/></g>
+        </g>
+      </g>
+    </svg>
+
+    <svg class="layer" data-p="0.25" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g id="far" filter="url(#wob)" opacity=".85"></g></svg>
+    <svg class="layer" data-p="0.45" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g id="islands" filter="url(#wob)"></g></svg>
+    <svg class="layer" data-p="0.7" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" role="group" aria-label="The city. Each labelled building is a part of the portfolio you can walk into."><g id="main" filter="url(#wob)"></g></svg>
+    <svg class="layer" data-p="1.3" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g id="front"></g></svg>
+  </div>
+</div>
+
+<div class="fade" id="fade"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="title" id="title">
+  <h1>Pawee Indulakshana</h1>
+  <p>AI Engineer &nbsp;·&nbsp; Agents &nbsp;·&nbsp; Automation &nbsp;·&nbsp; Bangkok</p>
+  <span class="hint"><i></i>Tap a building to walk in</span>
+</header>
+
+<nav class="map" id="map" aria-label="Places in the city">
+  <button data-room="work"><b></b>Work</button>
+  <button data-room="experience"><b></b>Experience</button>
+  <button data-room="toolbox"><b></b>Toolbox</button>
+  <button data-room="about"><b></b>About</button>
+  <button data-room="contact"><b></b>Contact</button>
+</nav>
+
+<section class="room" id="room" hidden aria-labelledby="room-title">
+  <svg class="room-bg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g id="room-draw" filter="url(#wob)"></g></svg>
+  <button class="exit" id="exit"><span aria-hidden="true">←</span> Back to the city</button>
+  <div class="room-content" id="room-content"></div>
+</section>
+
+<!-- ============ room contents ============ -->
+<template id="t-work">
+  <div class="signboard"><h2 id="room-title" tabindex="-1">Work</h2></div>
+  <p class="wall-text">Personal projects, mostly AI agents and tools that save someone time. Click a frame to see the project.</p>
+  <div class="frames">
+    <a class="frame" href="#" style="--fc:#4502ab;--r:-2deg"><span class="no">No. 01</span><h3>Skrut AI</h3><p>A team of AI agents that reads resumes the way a recruiter would, looking past keywords.</p><div class="chips"><span class="chip">LangGraph</span><span class="chip">Python</span><span class="chip">RAG</span></div></a>
+    <a class="frame" href="#" style="--fc:#ff4b3e;--r:1.6deg"><span class="no">No. 02</span><h3>Pawee ChatBot</h3><p>A digital me that answers questions about my work and saves contact requests.</p><div class="chips"><span class="chip">LangChain</span><span class="chip">Supabase</span></div></a>
+    <a class="frame" href="#" style="--fc:#8466dc;--r:-1deg"><span class="no">No. 03</span><h3>Kemii</h3><p>Builds balanced teams from personality data, with an AI that explains each pairing.</p><div class="chips"><span class="chip">Python</span><span class="chip">React</span></div></a>
+  </div>
+  <div class="shelf">
+    <a class="index" href="#" style="--r:-1.5deg"><b>Raku</b><span>Fast, distraction-free notes</span></a>
+    <a class="index" href="#" style="--r:1deg"><b>Shiori</b><span>Minimal blog with comments</span></a>
+    <a class="index" href="#" style="--r:-0.5deg"><b>CareerPath AI</b><span>Finds skill gaps</span></a>
+    <a class="index" href="#" style="--r:1.8deg"><b>Candidate Scraper</b><span>Profiles into Excel</span></a>
+  </div>
+</template>
+
+<template id="t-experience">
+  <div class="signboard"><h2 id="room-title" tabindex="-1">Experience</h2></div>
+  <div class="paper">
+    <div class="row"><h3>AI Engineer · AIT</h3><span class="now">Now ✦</span></div>
+    <p class="date" style="margin-top:4px;">2026 — Present</p>
+    <div class="sub">
+      <h4>Pyxis: document storage</h4>
+      <ul>
+        <li>Built an internal system, like Google Drive, where staff store and search documents. It reads scanned Thai and English files and uses AI on invoices and receipts.</li>
+        <li>Raised Thai text recognition from <span class="num">78%</span> to <span class="num">89%</span>.</li>
+        <li>Shipped in about a month with <span class="num">650+</span> automated tests.</li>
+      </ul>
+      <div class="chips"><span class="chip">Python</span><span class="chip">FastAPI</span><span class="chip">Next.js</span><span class="chip">PostgreSQL</span><span class="chip">Claude</span></div>
+    </div>
+    <div class="sub">
+      <h4>Ticket alerts</h4>
+      <ul><li>Emails the team about tickets open over one day, plus a Friday summary.</li></ul>
+      <div class="chips"><span class="chip">Python</span><span class="chip">Docker</span><span class="chip">REST API</span></div>
+    </div>
+    <div class="sub">
+      <h4>Automation &amp; security</h4>
+      <ul>
+        <li>Reports from 4 websites: screenshots, text and CSV data, some turned into dashboards.</li>
+        <li>Activity logs collected twice a month.</li>
+        <li>Palo Alto, Prisma Cloud, FortiGate and Dynatrace.</li>
+      </ul>
+      <div class="chips"><span class="chip">Python</span><span class="chip">Playwright</span><span class="chip">Matplotlib</span><span class="chip">Cron</span></div>
+    </div>
+  </div>
+  <div class="notes">
+    <div class="note" style="--r:-1.5deg"><span class="date">Nov 2025 — Feb 2026</span><b>HR AI Trainee · CPF</b><p>HR automation and AI search. Cut an app's startup from 60s to 3s.</p></div>
+    <div class="note" style="--nc:#e4d6ff;--r:1.2deg"><span class="date">2023 — 2025</span><b>Event Staff · ThaiBev</b><p>Festival operations and international visitors.</p></div>
+    <div class="note" style="--nc:#fff6ea;--r:-0.8deg"><span class="date">2021</span><b>Part-Time CAD · 3BB</b><p>AutoCAD plans for fiber optic installs.</p></div>
+  </div>
+</template>
+
+<template id="t-toolbox">
+  <div class="signboard"><h2 id="room-title" tabindex="-1">Toolbox</h2></div>
+  <div class="paper">
+    <div class="groups">
+      <div><h4>Languages</h4><ul><li>Python</li><li>TypeScript</li><li>JavaScript</li><li>SQL</li><li>Java</li><li>C++</li></ul></div>
+      <div><h4>AI &amp; Data</h4><ul><li>LangChain</li><li>LangGraph</li><li>RAG</li><li>PyTorch</li><li>Hugging Face</li><li>Pandas</li></ul></div>
+      <div><h4>Web</h4><ul><li>Next.js</li><li>React</li><li>FastAPI</li><li>Node.js</li><li>Tailwind</li><li>Tauri</li></ul></div>
+      <div><h4>Data &amp; Infra</h4><ul><li>PostgreSQL</li><li>Valkey</li><li>Docker</li><li>Nginx</li><li>Playwright</li><li>Git</li></ul></div>
+      <div><h4>Security &amp; Ops</h4><ul><li>Palo Alto</li><li>Prisma Cloud</li><li>FortiGate</li><li>Dynatrace</li><li>SSH</li><li>Uptime Kuma</li></ul></div>
+    </div>
+  </div>
+</template>
+
+<template id="t-about">
+  <div class="signboard"><h2 id="room-title" tabindex="-1">About</h2></div>
+  <div class="paper">
+    <p class="quote">I let AI do the typing so I can <em>focus on the problem.</em></p>
+    <p class="lead">I sit between data science and full-stack development, and I'm working toward product management: someone who can build the product they have in mind.</p>
+  </div>
+  <div class="notes">
+    <div class="note" style="--nc:#e4d6ff;--r:-1.2deg"><span class="date">2022 — 2026</span><b>KMUTNB</b><p>B.Sc. Information Technology · GPA <span class="num">3.80</span></p></div>
+    <div class="note" style="--r:1deg"><span class="date">2019 — 2022</span><b>Samutsakorn Technical College</b><p>Vocational Certificate, Electronics · GPA <span class="num">3.50</span></p></div>
+    <div class="note" style="--nc:#fff6ea;--r:-0.6deg"><span class="date">Study projects</span><b>Vision models</b><p>Chicken &amp; egg detection (YOLOv11, <span class="num">93%</span>), defective tires (MobileNetV2, <span class="num">90%</span>).</p></div>
+  </div>
+</template>
+
+<template id="t-contact">
+  <div class="signboard"><h2 id="room-title" tabindex="-1">Contact</h2></div>
+  <div class="paper">
+    <span class="stamp" aria-hidden="true">P.</span>
+    <div class="postcard">
+      <div>
+        <p class="big">Let's<br><span>talk!</span></p>
+        <p class="lead">Open to AI Engineer roles. Email is the fastest way to reach me.</p>
+      </div>
+      <div>
+        <div class="email" id="email">
+          <a href="mailto:p.indulakshana@gmail.com">p.indulakshana@gmail.com</a>
+          <button class="btn" id="copy">Copy</button>
+        </div>
+        <div class="socials">
+          <a class="btn light" href="#" data-tip>GitHub<span class="tip">github.com/snui1s</span></a>
+          <a class="btn light" href="#" data-tip>Phone<span class="tip">065-454-9633</span></a>
+          <a class="btn light" href="#" data-tip>Résumé<span class="tip">PDF, 1 page</span></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+/* ========== drawing kit: nothing is perfectly straight ========== */
+const NS = "http://www.w3.org/2000/svg";
+const V = { x: 0.62, y: -0.42 };
+const INK = "#2b0f6e";
+let seed = 23; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const J = (v, a = 1.3) => v + (rnd() * 2 - 1) * a;
+function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+const pts = (a) => a.map((p) => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ");
+const R = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
+function poly(g, a, fill, extra = {}, jit = 1.3) { return el("polygon", { points: pts(a.map((q) => [J(q[0], jit), J(q[1], jit)])), fill, ...extra }, g); }
+function ink(g, a, w = 1.7, op = 0.55) { return el("polygon", { points: pts(a.map((q) => [J(q[0] + 1.2, 1.6), J(q[1] + 0.8, 1.6)])), fill: "none", stroke: INK, "stroke-width": w, "stroke-linejoin": "round", opacity: op }, g); }
+const hatch = (g, a) => el("polygon", { points: pts(a), fill: "url(#hatch)" }, g);
+const txt = (g, x, y, s, size, fill, extra = {}) => { const t = el("text", { x, y, "text-anchor": "middle", "font-family": "Bricolage Grotesque, sans-serif", "font-weight": 800, "font-size": size, fill, ...extra }, g); t.textContent = s; return t; };
+
+const LIL = { top: "#f7f2ff", front: "#e6dbff", side: "#c9b4fb", left: "#ad92f1" };
+const BACKSIDE = { top: "#e9dfff", front: "#b9a2f6", side: "#a088ee", left: "#8d70e2" };
+const CORAL = { top: "#ff9a90", front: "#ff4b3e", side: "#d6362b", left: "#c22e24" };
+const CREAM = { top: "#ffffff", front: "#fff6ea", side: "#e8dccb", left: "#e0d2bf" };
+
+function box(g, x, y, w, h, d, c, dir = 1, both = false, inked = true) {
+  const vx = V.x * d, vy = V.y * d;
+  const FL = [x, y], FR = [x + w, y], TL = [x, y - h], TR = [x + w, y - h];
+  const sh = (p, sx) => [p[0] + sx, p[1] + vy];
+  const sideR = `matrix(${V.x} ${V.y} 0 1 ${x + w} ${y - h})`, sideL = `matrix(${-V.x} ${V.y} 0 1 ${x} ${y - h})`;
+  const faces = [];
+  if (both) {
+    faces.push([[FL, sh(FL, -vx), sh(TL, -vx), TL], c.left, true], [[FR, sh(FR, vx), sh(TR, vx), TR], c.side, true], [[TL, TR, sh(TR, vx), sh(TL, -vx)], c.top, false]);
+  } else {
+    const B = dir > 0 ? FR : FL, T = dir > 0 ? TR : TL, s = vx * dir;
+    faces.push([[B, sh(B, s), sh(T, s), T], dir > 0 ? c.side : c.left, true], [[TL, TR, sh(TR, s), sh(TL, s)], c.top, false]);
+  }
+  faces.push([[TL, TR, FR, FL], c.front, false]);
+  for (const [a, fill, isSide] of faces) { poly(g, a, fill); if (isSide && d > 12) hatch(g, a); if (inked) ink(g, a, d > 12 ? 1.7 : 1.2); }
+  return { front: `translate(${x} ${y - h})`, top: `matrix(1 0 ${V.x * dir} ${V.y} ${x} ${y - h})`, side: dir > 0 ? sideR : sideL, left: sideL, right: sideR };
+}
+/* windows are never a perfect grid: sizes drift, some have curtains, plants, people */
+function windows(g, tf, cols, rows, x0, y0, ww, wh, gx, gy, lit = 0.4) {
+  const f = el("g", { transform: tf }, g);
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    const x = J(x0 + c * gx, 1.6), y = J(y0 + r * gy, 1.6), w = J(ww, 2), h = J(wh, 2), on = rnd() < lit, v = rnd();
+    poly(f, R(x, y, w, h), on ? "#fff6ea" : "#7a58d6", on ? {} : { class: "wd" }, 1);
+    if (on && v < 0.3) poly(f, R(x, y, w * 0.42, h), "#ff4b3e", {}, 0.8);
+    else if (on && v < 0.5 && w > 16) { el("circle", { cx: x + w * 0.55, cy: y + h * 0.5, r: Math.min(w, h) * 0.14, fill: "#2b0f6e" }, f); el("path", { d: `M${x + w * 0.3} ${y + h} q${w * 0.25} ${-h * 0.42} ${w * 0.5} 0`, fill: "#2b0f6e" }, f); }
+    else if (!on && v < 0.3) { el("circle", { cx: x + w * 0.35, cy: y + h - 4, r: 4, fill: "#3d1f8a" }, f); el("circle", { cx: x + w * 0.6, cy: y + h - 6, r: 5, fill: "#55339f" }, f); }
+    ink(f, R(x, y, w, h), 1.1, 0.45);
+  }
+  return f;
+}
+function shadow(g, x, y, h, d) {
+  const L = Math.min(h * 0.32, 110);
+  const a = [[x, y], [x - L, y + 6], [x - L + V.x * d, y + 6 + V.y * d], [x + V.x * d, y + V.y * d]];
+  const s = el("g", { class: "shadow", opacity: 0.32 }, g); poly(s, a, "url(#hatch)"); poly(s, a, "#13081f", { opacity: 0.18 });
+  return s;
+}
+function cyl(g, cx, by, r, h, c) {
+  el("ellipse", { cx: J(cx, 1), cy: by, rx: r, ry: r * 0.38, fill: c.side }, g);
+  poly(g, R(cx - r, by - h, r * 2, h), c.front, {}, 1);
+  poly(g, R(cx + r * 0.25, by - h, r * 0.75, h), "url(#hatch)", {}, 0.6);
+  el("ellipse", { cx: J(cx, 1), cy: by - h, rx: r, ry: r * 0.38, fill: c.top, stroke: INK, "stroke-width": 1.2, "stroke-opacity": 0.5 }, g);
+}
+function gable(g, x, y, w, rh, d, c) {
+  const vx = V.x * d, vy = V.y * d, A = [x, y], P = [x + w / 2, y - rh], B = [x + w, y], o = (p) => [p[0] + vx, p[1] + vy];
+  poly(g, [A, P, o(P), o(A)], c.top); ink(g, [A, P, o(P), o(A)]);
+  poly(g, [P, B, o(B), o(P)], c.side); hatch(g, [P, B, o(B), o(P)]); ink(g, [P, B, o(B), o(P)]);
+  poly(g, [A, P, B], c.front); ink(g, [A, P, B]);
+  const len = Math.hypot(B[0] - P[0], B[1] - P[1]);
+  return `matrix(${(B[0] - P[0]) / len} ${(B[1] - P[1]) / len} ${V.x} ${V.y} ${P[0]} ${P[1]})`;
+}
+function saw(g, x, y, w, rh, d, c) {
+  const vx = V.x * d, vy = V.y * d, A = [x, y], T = [x, y - rh], B = [x + w, y], o = (p) => [p[0] + vx, p[1] + vy];
+  poly(g, [T, B, o(B), o(T)], c.top); ink(g, [T, B, o(B), o(T)]);
+  const len = Math.hypot(w, rh);
+  poly(g, R(8, 14, len - 16, d - 28), "#8b5fe8", { opacity: 0.4, transform: `matrix(${w / len} ${rh / len} ${V.x} ${V.y} ${T[0]} ${T[1]})` }, 1);
+  poly(g, [A, T, B], c.front); ink(g, [A, T, B]);
+}
+function signBox(g, x, y, w, h, label, size, spacing = 2) {
+  const s = box(g, x, y, w, h, 7, CORAL, 1);
+  txt(el("g", { transform: s.front }, g), w / 2, h / 2 + size * 0.36, label, size, "#fff6ea", { "letter-spacing": spacing });
+}
+function gear(g, cx, cy, r, color) {
+  const outer = el("g", { transform: `translate(${cx} ${cy})` }, g);
+  const inner = el("g", { class: "gear", fill: color }, outer);
+  el("circle", { r: r * 0.78 }, inner);
+  for (let i = 0; i < 4; i++) el("rect", { x: -r * 0.2, y: -r, width: r * 0.4, height: r * 2, rx: 2, transform: `rotate(${i * 45})` }, inner);
+  el("circle", { r: r * 0.28, fill: "#efe7ff" }, inner);
+}
+function tree(g, x, y, s = 1) {
+  el("ellipse", { cx: x - 8 * s, cy: y + 2, rx: 26 * s, ry: 6 * s, fill: "#13081f", opacity: 0.18 }, g);
+  el("path", { d: `M${x - 3 * s} ${y} q${2 * s} ${-18 * s} ${-1 * s} ${-34 * s} h${8 * s} q${-3 * s} ${16 * s} ${-1 * s} ${34 * s} z`, fill: "#3d1f8a" }, g);
+  el("path", { d: `M${x - 26 * s} ${y - 40 * s} q${-4 * s} ${-26 * s} ${20 * s} ${-32 * s} q${14 * s} ${-16 * s} ${30 * s} ${-2 * s} q${16 * s} ${8 * s} ${4 * s} ${30 * s} q${-6 * s} ${14 * s} ${-28 * s} ${10 * s} q${-22 * s} ${4 * s} ${-26 * s} ${-6 * s} z`, fill: "#5b31c4", stroke: INK, "stroke-width": 1.4, "stroke-opacity": 0.5 }, g);
+  el("path", { d: `M${x + 2 * s} ${y - 66 * s} q${12 * s} ${-2 * s} ${16 * s} ${12 * s}`, stroke: "#9b78ee", "stroke-width": 4 * s, fill: "none", "stroke-linecap": "round" }, g);
+}
+function person(g, x, y, s = 1, shirt = "#ff4b3e") {
+  el("circle", { cx: x, cy: y - 19 * s, r: 3.6 * s, fill: "#2b0f6e" }, g);
+  el("path", { d: `M${x - 4.5 * s} ${y - 8 * s} q${0} ${-7 * s} ${4.5 * s} ${-7 * s} q${4.5 * s} 0 ${4.5 * s} ${7 * s} z`, fill: shirt }, g);
+  el("path", { d: `M${x - 2.5 * s} ${y - 8 * s} l${-1 * s} ${8 * s} M${x + 2.5 * s} ${y - 8 * s} l${1.5 * s} ${8 * s}`, stroke: "#2b0f6e", "stroke-width": 2 * s, "stroke-linecap": "round" }, g);
+}
+function bunting(g, a, b, sag, n) {
+  const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2 + sag;
+  el("path", { d: `M${a[0]} ${a[1]} Q${mx} ${my} ${b[0]} ${b[1]}`, stroke: INK, "stroke-width": 1.4, fill: "none", opacity: 0.7 }, g);
+  for (let i = 1; i < n; i++) {
+    const t = i / n, x = (1 - t) ** 2 * a[0] + 2 * (1 - t) * t * mx + t * t * b[0], y = (1 - t) ** 2 * a[1] + 2 * (1 - t) * t * my + t * t * b[1];
+    poly(g, [[x - 5, y], [x + 5, y], [x, y + 11]], i % 2 ? "#ff4b3e" : "#fff6ea", {}, 0.8);
+  }
+}
+function cat(g, x, y) {
+  el("path", { d: `M${x} ${y} q-2 -12 8 -13 l2 -5 l3 4 l3 -4 l1 6 q4 6 -2 12 z M${x + 1} ${y - 2} q-14 -2 -12 -14`, fill: "#2b0f6e", stroke: "#2b0f6e", "stroke-width": 2.5, "stroke-linecap": "round" }, g);
+}
+function island(g, x, y, w, cls) {
+  const bobber = el("g", { class: "bob " + cls }, g);
+  box(bobber, x, y, w, 20, 50, { top: "#d9c9ff", front: "#6a43cf", side: "#55339f", left: "#55339f" }, 1);
+  const under = [[x, y]]; const n = Math.max(3, Math.round(w / 20));
+  for (let i = 1; i < n; i++) under.push([x + (w * i) / n, y + 12 + rnd() * (w * 0.38)]);
+  under.push([x + w, y], [x + w + V.x * 50, y + V.y * 50]);
+  poly(bobber, under, "#4a2a9e"); poly(bobber, under, "url(#hatch)"); ink(bobber, under);
+  return bobber;
+}
+
+/* ========== far city ========== */
+const far = document.getElementById("far");
+const FAR = { top: "#b8a0f4", front: "#9a7de6", side: "#8a6cdd", left: "#7f60d6" };
+for (let i = 0; i < 28; i++) {
+  const w = 40 + rnd() * 46, h = 70 + rnd() * 210, x = -120 + i * 68 + rnd() * 24;
+  const s = box(far, x, 690, w, h, 26, FAR, rnd() > 0.5 ? 1 : -1, false, false);
+  if (rnd() > 0.5) { const ax = x + w * rnd(); el("path", { d: `M${ax} ${690 - h} v-${18 + rnd() * 20}`, stroke: "#9a7de6", "stroke-width": 3 }, far); }
+}
+
+/* ========== islands ========== */
+const isl = document.getElementById("islands");
+{
+  const a = island(isl, 40, 240, 150, "");
+  const h = box(a, 70, 230, 46, 44, 30, LIL, 1); gable(a, 70, 186, 46, 24, 30, LIL);
+  windows(a, h.front, 1, 1, 15, 12, 16, 16, 0, 0, 1);
+  tree(a, 152, 232, 0.55); person(a, 132, 231, 0.8, "#4502ab");
+  const b = island(isl, 1390, 400, 160, "d2");
+  const t = box(b, 1420, 392, 34, 90, 26, LIL, -1); windows(b, t.front, 1, 3, 10, 12, 14, 14, 0, 26, 0.6);
+  box(b, 1470, 392, 50, 44, 26, BACKSIDE, 1);
+  cyl(b, 1500, 340, 12, 22, { top: "#f7f2ff", front: "#c4adfb", side: "#a98df0" });
+  bunting(b, [1437, 302], [1500, 318], 10, 6);
+  const c = island(isl, 880, 300, 80, "d3");
+  box(c, 898, 292, 30, 30, 22, CORAL, 1); cat(c, 935, 290);
+}
+
+/* ========== the street ========== */
+const main = document.getElementById("main");
+const slab = box(main, 40, 800, 1520, 80, 120, { top: "#d3c1ff", front: "#5b3bb8", side: "#4a2a9e", left: "#4a2a9e" }, 1);
+{
+  const f = el("g", { transform: slab.front }, main);
+  el("path", { d: "M0 28 q200 6 400 -2 t420 4 t400 -3 t300 2", stroke: "#4a2a9e", "stroke-width": 5, fill: "none" }, f);
+  el("path", { d: "M0 54 q260 -5 520 2 t500 -3 t500 3", stroke: "#4a2a9e", "stroke-width": 4, fill: "none" }, f);
+  for (let i = 0; i < 46; i++) el("ellipse", { cx: rnd() * 1520, cy: 8 + rnd() * 64, rx: 2 + rnd() * 4, ry: 1.5 + rnd() * 2.5, fill: "#7d5bd6" }, f);
+  const under = [[40, 800]];
+  for (let x = 80; x < 1560; x += 46) under.push([x, 806 + rnd() * 54]);
+  under.push([1560, 800], [1560 + V.x * 120, 800 + V.y * 120]);
+  poly(main, under, "#3d1f8a"); poly(main, under, "url(#hatch)"); ink(main, under);
+  const top = el("g", { transform: slab.top }, main);
+  poly(top, R(0, 4, 1520, 28), "#3a1a8c", {}, 1);
+  for (let u = 20; u < 1500; u += 90) poly(top, R(J(u, 6), 16, J(44, 6), 4), "#fff6ea", { opacity: 0.5 }, 1);
+  poly(top, R(0, 32, 1520, 12), "#f2eaff", {}, 1);
+}
+
+const places = [];
+function place(id, label, hit) {
+  const a = el("a", { class: "place", href: "#" + id, "data-room": id, "aria-label": label }, main);
+  el("rect", { class: "hit", ...hit, rx: 14, fill: "transparent" }, a);
+  const sh = el("g", {}, a), bld = el("g", { class: "bld" }, a);
+  places.push(a); return { sh, bld };
+}
+const BASE = 697;
+
+/* WORK — every floor faces a different way */
+{
+  const { sh, bld: b } = place("work", "Work: projects I built", { x: 40, y: 250, width: 330, height: 460 });
+  shadow(sh, 128, BASE, 380, 60);
+  const f1 = box(b, 140, BASE, 150, 80, 60, LIL, 1);
+  windows(b, f1.front, 2, 1, 14, 16, 30, 26, 92, 0, 0.5);
+  el("path", { class: "door", d: "M60 80 v-36 q0 -15 15 -15 q15 0 15 15 v36 z", fill: "#ff4b3e", stroke: INK, "stroke-width": 1.4, "stroke-opacity": 0.6, transform: f1.front }, b);
+  const f2 = box(b, 152, BASE - 80, 138, 70, 60, LIL, -1);
+  windows(b, f2.front, 3, 1, 14, 16, 28, 34, 42, 0, 0.45);
+  windows(b, f2.side, 2, 1, 8, 16, 16, 30, 26, 0, 0.5);
+  const f3 = box(b, 126, BASE - 150, 156, 70, 60, LIL, 1);
+  windows(b, f3.front, 3, 1, 16, 14, 30, 40, 46, 0, 0.45);
+  windows(b, f3.side, 2, 1, 8, 16, 16, 30, 26, 0, 0.5);
+  const f4 = box(b, 158, BASE - 220, 130, 70, 60, BACKSIDE, -1);
+  el("path", { d: "M14 10 h44 l-44 24 h44 l-44 24 h44", stroke: "#efe7ff", "stroke-width": 3, fill: "none", "stroke-linejoin": "round", transform: f4.front }, b);
+  box(b, 236, BASE - 238, 30, 20, 10, { top: "#d9ccff", front: "#8466dc", side: "#6a4cc9", left: "#6a4cc9" }, 1);
+  box(b, 236, BASE - 262, 30, 18, 10, { top: "#d9ccff", front: "#8466dc", side: "#6a4cc9", left: "#6a4cc9" }, 1);
+  el("path", { d: `M280 ${BASE - 290} q3 35 0 70`, stroke: "#8466dc", "stroke-width": 6, fill: "none" }, b);
+  const f5 = box(b, 140, BASE - 290, 146, 56, 60, LIL, 1);
+  windows(b, f5.front, 4, 1, 12, 14, 24, 26, 34, 0, 0.5);
+  const roofY = BASE - 346;
+  cyl(b, 140 + 40 + V.x * 30, roofY + V.y * 30, 18, 34, { top: "#f7f2ff", front: "#c4adfb", side: "#a98df0" });
+  const ax = 140 + 112 + V.x * 34, ay = roofY + V.y * 34;
+  el("path", { d: `M${ax} ${ay} l2 -70 M${ax - 12} ${ay - 44} l26 -4 M${ax - 8} ${ay - 58} l20 -3`, stroke: "#c4adfb", "stroke-width": 3.5, "stroke-linecap": "round" }, b);
+  el("circle", { class: "blink", cx: ax + 2, cy: ay - 72, r: 6, fill: "#ff4b3e" }, b);
+  el("path", { d: "M290 500 q12 2 24 0", stroke: INK, "stroke-width": 3, fill: "none" }, b);
+  const s = box(b, 312, 612, 36, 140, 8, CORAL, 1);
+  const sf = el("g", { transform: s.front }, b);
+  "WORK".split("").forEach((ch, i) => txt(sf, J(18, 1.5), 32 + i * 30, ch, 22, "#fff6ea", { transform: `rotate(${J(0, 5)} 18 ${24 + i * 30})` }));
+  person(b, 244, BASE - 150, 0.9, "#4502ab");
+  const arm = el("path", { class: "wave", d: `M248 ${BASE - 158} l6 -8`, stroke: "#2b0f6e", "stroke-width": 2, "stroke-linecap": "round" }, b);
+}
+
+/* EXPERIENCE — both side walls face you */
+{
+  const { sh, bld: b } = place("experience", "Experience: where I work", { x: 395, y: 330, width: 440, height: 380 });
+  shadow(sh, 408, BASE, 250, 100);
+  const e = box(b, 470, BASE, 200, 250, 100, LIL, 1, true);
+  windows(b, e.front, 4, 4, 18, 18, 32, 30, 46, 42, 0.42);
+  windows(b, e.right, 2, 5, 14, 18, 22, 28, 40, 42, 0.45);
+  windows(b, e.left, 2, 5, 14, 18, 22, 28, 40, 42, 0.45);
+  const fr = el("g", { transform: e.front }, b);
+  poly(fr, R(76, 196, 48, 54), "#7a58d6", { class: "door" }, 1); ink(fr, R(76, 196, 48, 54));
+  el("path", { d: "M100 198 q2 26 0 52", stroke: "#efe7ff", "stroke-width": 3, fill: "none" }, fr);
+  box(b, 536, BASE - 52, 68, 8, 16, CORAL, 1);
+  const top = el("g", { transform: e.top }, b);
+  el("ellipse", { cx: 100, cy: 50, rx: 30, ry: 29, fill: "none", stroke: "#cbb6ff", "stroke-width": 4 }, top);
+  txt(top, 100, 60, "H", 26, "#cbb6ff", { "font-family": "Inter, sans-serif" });
+  el("path", { d: "M160 30 q14 -10 26 4 M173 26 l2 12", stroke: "#a98df0", "stroke-width": 3, fill: "none" }, top);
+  const p1 = [520 + V.x * 70, BASE - 250 + V.y * 70], p2 = [620 + V.x * 70, BASE - 250 + V.y * 70];
+  el("path", { d: `M${p1[0]} ${p1[1]} l1 -26 M${p2[0]} ${p2[1]} l-1 -26`, stroke: INK, "stroke-width": 4 }, b);
+  const billboard = box(b, 515, p1[1] - 24, 190, 46, 8, CORAL, 1);
+  txt(el("g", { transform: billboard.front }, b), 95, 32, "EXPERIENCE", 24, "#fff6ea", { "letter-spacing": 1, transform: "rotate(-1.2 95 24)" });
+  const fx = 670 + V.x * 100, fy = BASE - 250 + V.y * 100;
+  el("path", { d: `M${fx} ${fy} l1 -62`, stroke: INK, "stroke-width": 3 }, b);
+  const flag = box(b, fx + 1, fy - 34, 86, 26, 3, CREAM, 1);
+  txt(el("g", { transform: flag.front }, b), 43, 17, "NOW · AIT", 12, "#ff4b3e", { "font-family": "Inter, sans-serif", "font-weight": 700 });
+  bunting(b, [282, 562], [440, 520], 26, 9);
+}
+
+/* TOOLBOX — cut open; you see inside, floor from above */
+{
+  const { sh, bld: b } = place("toolbox", "Toolbox: languages and tools I use", { x: 780, y: 440, width: 330, height: 270 });
+  shadow(sh, 800, BASE, 120, 120);
+  box(b, 800, BASE, 220, 120, 120, LIL, 1);
+  for (let i = 0; i < 4; i++) saw(b, 800 + i * 55, BASE - 120, 55, 34, 120, LIL);
+  box(b, 990, BASE - 140, 24, 80, 24, BACKSIDE, 1);
+  el("circle", { class: "smoke", cx: 1007, cy: BASE - 232, r: 10, fill: "#efe7ff" }, b);
+  el("circle", { class: "smoke s2", cx: 1013, cy: BASE - 232, r: 8, fill: "#efe7ff" }, b);
+  el("circle", { class: "smoke s3", cx: 1002, cy: BASE - 232, r: 9, fill: "#efe7ff" }, b);
+  const hx = 820, hy = BASE - 72, hw = 180, hh = 64, k = 70, ix = V.x * k, iy = V.y * k;
+  const clip = el("clipPath", { id: "hole" }, main); el("rect", { x: hx, y: hy, width: hw, height: hh }, clip);
+  const inside = el("g", { "clip-path": "url(#hole)", class: "door" }, b);
+  el("rect", { x: hx, y: hy - 40, width: hw + 60, height: hh + 60, fill: "#3d1f8a" }, inside);
+  poly(inside, R(hx + ix, hy + iy, hw, hh), "#6a43cf");
+  poly(inside, R(hx + ix + 112, hy + iy + 8, 46, 30), "#ffb3a8", {}, 1);
+  el("circle", { cx: hx + ix + 140, cy: hy + iy + 20, r: 6, fill: "#ff4b3e" }, inside);
+  el("path", { d: `M${hx + ix + 8} ${hy + iy + 22} q48 3 96 0 M${hx + ix + 8} ${hy + iy + 42} q48 -2 96 0`, stroke: "#cbb6ff", "stroke-width": 3, fill: "none" }, inside);
+  poly(inside, [[hx, hy], [hx + ix, hy + iy], [hx + ix, hy + iy + hh], [hx, hy + hh]], "#55339f"); hatch(inside, [[hx, hy], [hx + ix, hy + iy], [hx + ix, hy + iy + hh], [hx, hy + hh]]);
+  poly(inside, [[hx, hy + hh], [hx + hw, hy + hh], [hx + hw + ix, hy + hh + iy], [hx + ix, hy + hh + iy]], "#8466dc");
+  box(inside, hx + 40, hy + hh - 6, 26, 18, 16, CREAM, 1);
+  box(inside, hx + 90, hy + hh - 12, 34, 14, 22, CORAL, 1);
+  person(inside, hx + 150, hy + hh - 4, 1.1, "#ff4b3e");
+  ink(b, R(hx, hy, hw, hh), 3, 0.6);
+  signBox(b, 862, BASE - 88, 150, 26, "TOOLBOX", 16, 3);
+  gear(b, 839, BASE - 104, 22, "#c22e24");
+  gear(b, 834, BASE - 100, 22, "#ff4b3e");
+  bunting(b, [1007, BASE - 220], [1205, BASE - 205], 30, 10);
+}
+
+/* ABOUT — stairs up the side lead to a door on the roof */
+{
+  const { sh, bld: b } = place("about", "About me and education", { x: 1120, y: 420, width: 240, height: 290 });
+  shadow(sh, 1140, BASE, 200, 100);
+  const a = box(b, 1140, BASE, 130, 140, 100, LIL, 1);
+  const slope = gable(b, 1140, BASE - 140, 130, 62, 100, LIL);
+  poly(b, R(34, 34, 24, 30), "#ff4b3e", { transform: slope }, 1);
+  el("circle", { cx: 52, cy: 50, r: 2.5, fill: "#13081f", transform: slope }, b);
+  cat(b, 1236, BASE - 196);
+  el("circle", { cx: 1205, cy: BASE - 162, r: 12, fill: "#fff6ea", stroke: INK, "stroke-width": 1.4, "stroke-opacity": 0.6 }, b);
+  txt(b, 1205, BASE - 155, "i", 18, "#4502ab");
+  const fr = el("g", { transform: a.front }, b);
+  poly(fr, R(14, 14, 102, 56), "#6a43cf", {}, 1);
+  const bc = ["#efe7ff", "#ff4b3e", "#cbb6ff", "#fff6ea", "#a88cf2"];
+  for (let i = 0; i < 10; i++) { const hgt = 30 + rnd() * 18; poly(fr, R(18 + i * 9.6, 66 - hgt, 7 + rnd() * 2, hgt), bc[i % 5], {}, 0.6); }
+  ink(fr, R(14, 14, 102, 56));
+  el("path", { class: "door", d: "M50 140 v-26 q0 -15 15 -15 q15 0 15 15 v26 z", fill: "#4502ab", stroke: INK, "stroke-width": 1.4, "stroke-opacity": 0.6 }, fr);
+  el("path", { d: "M6 140 h10 v-16 h10 v-16 h10 v-16 h10 v-16 h10 v-16 h10 v-16 h10 v-16 h10 v-12", stroke: "#8466dc", "stroke-width": 5, fill: "none", "stroke-linejoin": "round", transform: a.side }, b);
+  signBox(b, 1158, BASE - 50, 94, 22, "ABOUT", 15);
+}
+
+/* CONTACT — a post office facing the other way */
+{
+  const { sh, bld: b } = place("contact", "Contact me", { x: 1320, y: 500, width: 270, height: 210 });
+  shadow(sh, 1380, BASE, 110, 80);
+  const c = box(b, 1380, BASE, 150, 110, 80, LIL, -1);
+  poly(b, R(30, 20, 70, 26), "#d9c9ff", { transform: c.top }, 1);
+  const env = box(b, 1415, BASE - 48, 80, 50, 5, CREAM, 1);
+  el("path", { class: "door", d: "M2 2 q20 14 38 26 q18 -12 38 -26", stroke: "#ff4b3e", "stroke-width": 4, fill: "none", "stroke-linejoin": "round", transform: env.front }, b);
+  signBox(b, 1405, BASE - 18, 100, 22, "CONTACT", 14);
+  cyl(b, 1552, BASE + 2, 15, 56, { top: "#ff9a90", front: "#ff4b3e", side: "#d6362b" });
+  el("rect", { x: 1544, y: BASE - 36, width: 16, height: 4, rx: 2, fill: "#13081f" }, b);
+  el("path", { d: "M1480 560 l30 9 l-30 9 l7 -9 z", fill: "#fff6ea", stroke: INK, "stroke-width": 1.2, "stroke-opacity": 0.5 }, b);
+}
+
+/* people on the pavement */
+{
+  const w1 = el("g", { class: "walk" }, main); person(w1, 360, 709, 1.05, "#ff4b3e");
+  const w2 = el("g", { class: "walk w2" }, main); person(w2, 1040, 709, 1, "#4502ab"); person(w2, 1054, 709, 0.95, "#fff6ea");
+  person(main, 730, 711, 1, "#fff6ea");
+}
+
+/* ========== foreground ========== */
+const front = document.getElementById("front");
+const fg = el("g", { filter: "url(#wob)" }, front);
+[[395, 724, 1.1], [748, 728, 0.9], [1100, 724, 1], [1300, 730, 0.8]].forEach(([x, y, s]) => tree(fg, x, y, s));
+[[70, 726], [1530, 726]].forEach(([x, y]) => {
+  el("circle", { cx: x + 14, cy: y - 92, r: 26, fill: "#ff4b3e", opacity: 0.18 }, fg);
+  el("path", { d: `M${x} ${y} q-2 -46 0 -92 q8 -2 14 2`, stroke: "#13081f", "stroke-width": 4, fill: "none", "stroke-linecap": "round" }, fg);
+  el("circle", { cx: x + 14, cy: y - 88, r: 7, fill: "#ff4b3e" }, fg);
+});
+{
+  const blur = el("g", { filter: "url(#blur6)", fill: "#e4d6ff", opacity: 0.85 }, front);
+  el("path", { d: "M-120 860 q20 -60 90 -50 q40 -50 110 -20 q60 -20 90 20 q60 0 60 50 z" }, blur);
+  el("path", { d: "M1380 870 q20 -50 90 -40 q40 -40 100 -12 q70 -6 90 52 z" }, blur);
+  const c1 = el("g", { class: "bob" }, fg); box(c1, 60, 230, 50, 50, 50, LIL, 1);
+  const c2 = el("g", { class: "bob d3" }, fg); box(c2, 1180, 170, 22, 22, 22, CORAL, -1);
+  const c3 = el("g", { class: "bob d2" }, fg); box(c3, 1490, 150, 28, 28, 28, LIL, -1);
+}
+
+/* lines quietly boil, like hand-drawn animation (4 frames a second) */
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+if (!reduce) { let k = 0; const t = document.querySelector("#wob .boil"); setInterval(() => t.setAttribute("seed", (k++ % 3) + 1), 250); }
+
+/* ========== parallax ========== */
+const touch = matchMedia("(hover: none)").matches;
+const layers = [...document.querySelectorAll(".layer")].map((l) => ({ el: l, p: +l.dataset.p }));
+const world = document.getElementById("world"), stage = document.getElementById("stage");
+let tx = 0, ty = 0, cx = 0, cy = 0, startLeft = 0;
+addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") { tx = (e.clientX / innerWidth) * 2 - 1; ty = (e.clientY / innerHeight) * 2 - 1; } });
+function frame(t) {
+  if (touch) { tx = Math.sin(t / 4200) * 0.4; ty = Math.cos(t / 5300) * 0.25; }
+  cx += (tx - cx) * 0.06; cy += (ty - cy) * 0.06;
+  const sc = world.scrollLeft - startLeft;
+  for (const L of layers) L.el.style.transform = `translate3d(${(-cx * L.p * 34 + sc * (1 - L.p) * 0.5).toFixed(2)}px, ${(-cy * L.p * 16).toFixed(2)}px, 0)`;
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(() => { world.scrollLeft = (world.scrollWidth - world.clientWidth) / 2; startLeft = world.scrollLeft; if (!reduce) requestAnimationFrame(frame); });
+
+/* ========== rooms: draw the inside of a building ========== */
+const ROOMS = {
+  work:       { wall: "#efe7ff", stripe: "#e3d6ff", rug: "#ff8a80" },
+  experience: { wall: "#e7dcff", stripe: "#dacbff", rug: "#cbb6ff" },
+  toolbox:    { wall: "#dccdff", stripe: "#cdbbff", rug: "#ff8a80" },
+  about:      { wall: "#f5efff", stripe: "#ebe1ff", rug: "#cbb6ff" },
+  contact:    { wall: "#ffe6e1", stripe: "#ffd6cf", rug: "#cbb6ff" },
+};
+function drawRoom(c) {
+  const g = document.getElementById("room-draw"); g.replaceChildren();
+  const back = R(260, 120, 1080, 580);
+  poly(g, back, c.wall, {}, 2);
+  for (let x = 300; x < 1330; x += 64) el("path", { d: `M${J(x, 2)} 124 q${J(0, 4)} 290 ${J(0, 3)} 572`, stroke: c.stripe, "stroke-width": 14, fill: "none" }, g);
+  poly(g, [[-60, -60], [1660, -60], [1340, 120], [260, 120]], "#d4c2ff"); ink(g, [[-60, -60], [1660, -60], [1340, 120], [260, 120]]);
+  const lw = [[-60, -60], [260, 120], [260, 700], [-60, 960]], rw = [[1660, -60], [1340, 120], [1340, 700], [1660, 960]];
+  poly(g, lw, "#cbb6ff"); hatch(g, lw); ink(g, lw);
+  poly(g, rw, "#d4c2ff"); ink(g, rw);
+  const floor = [[260, 700], [1340, 700], [1660, 960], [-60, 960]];
+  poly(g, floor, "#a98df0"); ink(g, floor);
+  for (let i = -9; i <= 9; i++) { const xb = 800 + i * 60; el("path", { d: `M${xb} 700 L${800 + (xb - 800) * 2.1} 960`, stroke: "#8466dc", "stroke-width": 2, opacity: 0.6 }, g); }
+  poly(g, R(260, 686, 1080, 14), "#8466dc", {}, 1);
+  // window to the city
+  poly(g, R(1080, 190, 190, 210), "#fff6ea", {}, 2); ink(g, R(1080, 190, 190, 210), 2);
+  poly(g, R(1094, 204, 162, 182), "#6a2fd1", {}, 1);
+  el("circle", { cx: 1210, cy: 260, r: 20, fill: "#ff4b3e" }, g);
+  for (let i = 0; i < 6; i++) { const h = 30 + rnd() * 70; poly(g, R(1098 + i * 26, 386 - h, 20, h), "#9d7fe6", {}, 1); }
+  el("path", { d: "M1175 204 v182 M1094 296 h162", stroke: "#fff6ea", "stroke-width": 7 }, g);
+  // clock
+  el("circle", { cx: 380, cy: 210, r: 30, fill: "#fff6ea", stroke: INK, "stroke-width": 2, "stroke-opacity": 0.6 }, g);
+  el("path", { d: "M380 210 l0 -18 M380 210 l12 6", stroke: INK, "stroke-width": 3, "stroke-linecap": "round" }, g);
+  // the door you came in through (left wall)
+  const door = [[80, 340], [190, 384], [190, 740], [80, 800]];
+  poly(g, door, "#4502ab"); ink(g, door, 2);
+  el("circle", { cx: 172, cy: 560, r: 5, fill: "#ff4b3e" }, g);
+  // lamp
+  el("path", { d: "M800 -10 q2 40 0 72", stroke: INK, "stroke-width": 2, fill: "none" }, g);
+  el("ellipse", { cx: 800, cy: 108, rx: 150, ry: 60, fill: "#fff6ea", opacity: 0.18 }, g);
+  poly(g, [[770, 62], [830, 62], [856, 98], [744, 98]], "#ff4b3e"); ink(g, [[770, 62], [830, 62], [856, 98], [744, 98]]);
+  // rug, plant
+  el("ellipse", { cx: 800, cy: 830, rx: 380, ry: 56, fill: c.rug, stroke: INK, "stroke-width": 1.5, "stroke-opacity": 0.4 }, g);
+  el("ellipse", { cx: 800, cy: 830, rx: 320, ry: 40, fill: "none", stroke: "#fff6ea", "stroke-width": 4, "stroke-dasharray": "14 10" }, g);
+  const pot = [[1420, 790], [1490, 790], [1480, 860], [1430, 860]];
+  [[1455, 760, 60, -30], [1440, 740, 70, 20], [1470, 735, 64, -50], [1450, 720, 56, 5]].forEach(([x, y, l, r]) => el("ellipse", { cx: x, cy: y, rx: 14, ry: l / 2, fill: "#5b31c4", stroke: INK, "stroke-width": 1.2, "stroke-opacity": 0.5, transform: `rotate(${r} ${x} ${y + l / 2})` }, g));
+  poly(g, pot, "#ff4b3e"); ink(g, pot);
+}
+
+const roomEl = document.getElementById("room"), content = document.getElementById("room-content"), fade = document.getElementById("fade");
+const map = document.getElementById("map"), title = document.getElementById("title");
+const base = location.pathname + location.search;
+let current = null;
+function showRoom(id) {
+  const t = document.getElementById("t-" + id); if (!t) return;
+  current = id;
+  document.documentElement.style.setProperty("--wall", ROOMS[id].wall);
+  drawRoom(ROOMS[id]);
+  content.replaceChildren(t.content.cloneNode(true));
+  roomEl.hidden = false; roomEl.scrollTop = 0;
+  world.inert = true; map.hidden = true; title.hidden = true;
+  requestAnimationFrame(() => { roomEl.classList.add("in"); fade.classList.remove("on"); content.querySelector("h2").focus({ preventScroll: true }); });
+  wireRoom();
+}
+function hideRoom() {
+  if (!current) return;
+  current = null;
+  roomEl.classList.remove("in");
+  world.inert = false; map.hidden = false; title.hidden = false;
+  stage.classList.remove("dive"); // zooms back out of the door
+  setTimeout(() => { if (!current) roomEl.hidden = true; }, 320);
+}
+function enter(id) {
+  const p = places.find((x) => x.dataset.room === id);
+  if (reduce || !p) { history.pushState(null, "", "#" + id); return showRoom(id); }
+  document.documentElement.style.setProperty("--wall", ROOMS[id].wall);
+  const d = p.querySelector(".door").getBoundingClientRect(), s = stage.getBoundingClientRect();
+  stage.style.transformOrigin = `${(d.left + d.width / 2 - s.left) / (s.width / stage.offsetWidth)}px ${(d.top + d.height / 2 - s.top) / (s.height / stage.offsetHeight)}px`;
+  stage.classList.add("dive"); fade.classList.add("on");
+  setTimeout(() => { history.pushState(null, "", "#" + id); showRoom(id); }, 700);
+}
+function leave() { history.pushState(null, "", base); hideRoom(); }
+places.forEach((p) => {
+  p.addEventListener("click", (e) => { e.preventDefault(); enter(p.dataset.room); });
+  p.addEventListener("keydown", (e) => { if (e.key === " ") { e.preventDefault(); enter(p.dataset.room); } });
+});
+document.querySelectorAll(".map button").forEach((btn) => {
+  const p = places.find((x) => x.dataset.room === btn.dataset.room);
+  btn.addEventListener("click", () => enter(btn.dataset.room));
+  btn.addEventListener("pointerenter", () => p.classList.add("hot"));
+  btn.addEventListener("pointerleave", () => p.classList.remove("hot"));
+  btn.addEventListener("focus", () => p.classList.add("hot"));
+  btn.addEventListener("blur", () => p.classList.remove("hot"));
+});
+document.getElementById("exit").addEventListener("click", leave);
+addEventListener("keydown", (e) => { if (e.key === "Escape" && current) leave(); });
+addEventListener("popstate", () => { const id = location.hash.slice(1); id ? showRoom(id) : hideRoom(); });
+if (location.hash.slice(1)) showRoom(location.hash.slice(1));
+
+let warm = false, cool;
+function wireRoom() {
+  content.querySelectorAll("[data-tip]").forEach((el) => {
+    let t;
+    const show = () => { clearTimeout(t); t = setTimeout(() => { el.classList.add("show"); warm = true; clearTimeout(cool); }, warm ? 0 : 400); document.body.classList.toggle("instant", warm); };
+    const hide = () => { clearTimeout(t); el.classList.remove("show"); cool = setTimeout(() => { warm = false; }, 500); };
+    el.addEventListener("pointerenter", show); el.addEventListener("pointerleave", hide);
+    el.addEventListener("focus", show); el.addEventListener("blur", hide);
+  });
+  const copy = content.querySelector("#copy"); if (!copy) return;
+  copy.addEventListener("click", async () => {
+    copy.textContent = "Copied!"; // optimistic (28)
+    try { await navigator.clipboard.writeText("p.indulakshana@gmail.com"); }
+    catch { copy.textContent = "Copy"; const box = content.querySelector("#email"); box.classList.remove("shake"); void box.offsetWidth; box.classList.add("shake"); return; }
+    setTimeout(() => (copy.textContent = "Copy"), 1600);
+  });
+}
+</script>
+</body>
+</html>
