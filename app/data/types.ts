@@ -68,6 +68,50 @@ export interface Profile {
   studyProjects: StudyProject[];
 }
 
+export type ArtAnim = "drift" | "drift-slow" | "bob" | "bob-slow" | "bob-fast";
+export type ArtLayerId = "sky" | "mountains" | "far" | "islands" | "street" | "front";
+
+export interface ArtImage {
+  name: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  frames: [string, string, string];
+  frames2x: [string, string, string];
+  /** size of frame 1 at 2x, for the first-load budget */
+  bytes2x: number;
+  anim?: ArtAnim;
+}
+
+export interface ArtLabel {
+  text: string;
+  x: number;
+  y: number;
+  size: number;
+  rotate: number;
+  spacing: number;
+  vertical?: boolean;
+  color: string;
+  font?: "display" | "sans";
+}
+
+export interface ArtBuilding {
+  art: ArtImage;
+  lit: ArtImage;
+  shadow: ArtImage;
+  hit: { x: number; y: number; w: number; h: number };
+  door: { x: number; y: number };
+  labels: ArtLabel[];
+}
+
+export interface ArtManifest {
+  scene: { width: 1600; height: 900 };
+  layers: { id: ArtLayerId; depth: number; images: ArtImage[] }[];
+  buildings: Record<RoomId, ArtBuilding>;
+  rooms: Record<RoomId, ArtImage>;
+}
+
 export interface RoomMeta {
   id: RoomId;
   label: string;
