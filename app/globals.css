@@ -1,43 +1,471 @@
 @import "tailwindcss";
 
+/* ---------- tokens ---------- */
 :root {
-  --background: #222222;
-  --foreground: #faf3e1;
-  --text-secondary: #f5e7c6;
-  --brand: #fa8112;
+  --grape: #4502ab;
+  --coral: #ff4b3e;
+  --ink: #13081f;
+  --cream: #fff6ea;
+  --paper: #fffaf2;
+  --line-dark: rgba(19, 8, 31, 0.1);
+  --wall: #efe7ff;
+  --shadow:
+    0 1px 2px rgba(19, 8, 31, 0.12),
+    0 10px 22px -8px rgba(19, 8, 31, 0.28),
+    0 36px 60px -28px rgba(19, 8, 31, 0.4);
+  --rough: 6px 14px 8px 16px / 14px 7px 16px 9px;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-text-secondary: var(--text-secondary);
-  --color-brand: var(--brand);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-grape: var(--grape);
+  --color-coral: var(--coral);
+  --color-ink: var(--ink);
+  --color-cream: var(--cream);
+  --color-paper: var(--paper);
+  --font-display: var(--font-display), "Arial Black", system-ui, sans-serif;
+  --font-sans: var(--font-sans), system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
-html body {
-  background: var(--background);
-  color: var(--foreground);
+html,
+body {
+  height: 100%;
+}
+body {
+  background: #1d0748;
+  color: var(--ink);
   font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-@keyframes cat-wave {
+/* ---------- grain over everything ---------- */
+.grain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 40;
+  opacity: 0.32;
+  mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ---------- boil: three frames, each shown a third of the time ---------- */
+.boil {
+  position: absolute;
+}
+.boil img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.boil img + img {
+  opacity: 0;
+}
+.boil.boiling img {
+  animation: boil 750ms linear infinite;
+}
+.boil.boiling img:nth-child(2) {
+  animation-delay: -500ms;
+}
+.boil.boiling img:nth-child(3) {
+  animation-delay: -250ms;
+}
+@keyframes boil {
   0%,
+  33.3% {
+    opacity: 1;
+  }
+  33.4%,
   100% {
+    opacity: 0;
+  }
+}
+
+/* ---------- city ---------- */
+.world {
+  position: fixed;
+  inset: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  background: linear-gradient(#1d0748, #4502ab 42%, #8b5fe8 74%, #cdb6ff);
+}
+.world::-webkit-scrollbar {
+  display: none;
+}
+.stage {
+  position: relative;
+  width: 100%;
+  height: 100svh;
+  min-height: 620px;
+  overflow: hidden;
+  transition: transform 680ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+.stage.stage-dive {
+  transform: scale(3.6);
+}
+.stage.no-transition {
+  transition: none;
+}
+/* the 1600×900 scene drawn to cover the stage, anchored to the bottom */
+.scene {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: max(100%, 177.78svh, 1102px);
+  aspect-ratio: 16 / 9;
+  translate: -50% 0;
+  container-type: inline-size;
+}
+@media (max-width: 760px) {
+  .stage {
+    width: 1500px;
+  }
+}
+.layer {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+  pointer-events: none;
+}
+.layer .building,
+.layer a {
+  pointer-events: auto;
+}
+.sprites {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.city-title {
+  position: fixed;
+  top: max(6vh, 36px);
+  left: 0;
+  right: 0;
+  z-index: 3;
+  text-align: center;
+  color: var(--cream);
+  pointer-events: none;
+  padding-inline: 20px;
+}
+.city-title h1 {
+  font: 600 clamp(30px, 5.2vw, 72px) / 1.1 var(--font-display);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.city-title p {
+  margin-top: 10px;
+  font: 500 clamp(13px, 1.3vw, 16px) / 1.4 var(--font-sans);
+  letter-spacing: 0.08em;
+  color: rgba(255, 246, 234, 0.8);
+}
+.hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(19, 8, 31, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font: 500 14px / 1.3 var(--font-sans);
+}
+.hint i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--coral);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+/* buildings */
+.building {
+  position: absolute;
+  display: block;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.building .lift {
+  position: absolute;
+  inset: 0;
+  transition: transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.building .shadow,
+.building .lit {
+  position: absolute;
+  transition: opacity 240ms ease-out;
+}
+.building .lit {
+  opacity: 0;
+}
+.building .shadow {
+  opacity: 0.7;
+}
+.building:hover .lift,
+.building:focus-visible .lift,
+.building.hot .lift {
+  transform: translateY(-0.75cqw);
+}
+.building:hover .lit,
+.building:focus-visible .lit,
+.building.hot .lit {
+  opacity: 1;
+}
+.building:hover .shadow,
+.building:focus-visible .shadow,
+.building.hot .shadow {
+  opacity: 1;
+}
+.building:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 3px dashed var(--cream);
+  border-radius: 14px;
+}
+.label {
+  position: absolute;
+  translate: -50% -50%;
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.label.sans {
+  font-family: var(--font-sans);
+  font-weight: 700;
+}
+.label.vertical {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* place bar */
+.place-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  translate: -50% 0;
+  z-index: 30;
+  display: flex;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 999px;
+  background: var(--ink);
+  box-shadow: var(--shadow);
+  max-width: calc(100vw - 24px);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.place-bar a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  color: var(--cream);
+  font: 600 15px / 1 var(--font-sans);
+  text-decoration: none;
+  transition: transform 120ms ease-out, background-color 120ms ease-out;
+}
+.place-bar a:hover,
+.place-bar a:focus-visible,
+.place-bar a[aria-current="page"] {
+  background: #2a1d40;
+  outline: none;
+}
+.place-bar a:active {
+  transform: scale(0.97);
+}
+.place-bar b {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--coral);
+}
+@media (max-width: 560px) {
+  .place-bar a {
+    padding: 0 12px;
+    font-size: 14px;
+  }
+}
+
+/* the wall colour you pass through when walking in */
+.wash {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  pointer-events: none;
+  background: var(--wall);
+  opacity: 0;
+  transition: opacity 260ms ease-out;
+}
+.wash.wash-on {
+  opacity: 1;
+  transition: opacity 380ms ease-in 300ms;
+}
+.wash.wash-now {
+  opacity: 1;
+  transition: opacity 200ms ease-in;
+}
+
+/* ---------- ambient motion: transform and opacity only ---------- */
+.drift {
+  animation: drift 24s ease-in-out infinite alternate;
+}
+.drift-slow {
+  animation: drift 32s ease-in-out -9s infinite alternate;
+}
+.bob {
+  animation: bob 7s ease-in-out infinite alternate;
+}
+.bob-slow {
+  animation: bob 9s ease-in-out -3s infinite alternate;
+}
+.bob-fast {
+  animation: bob 6s ease-in-out -5s infinite alternate;
+}
+.plane {
+  animation: fly 46s linear infinite;
+}
+.birds {
+  animation: fly 60s linear -20s infinite;
+}
+.flap {
+  animation: flap 0.5s steps(1) infinite;
+}
+.gear {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spin 9s linear infinite;
+}
+.smoke {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rise 4s ease-out infinite;
+}
+.smoke.s2 {
+  animation-delay: -1.3s;
+}
+.smoke.s3 {
+  animation-delay: -2.6s;
+}
+.walk {
+  animation: walk 16s linear infinite alternate;
+}
+.walk.w2 {
+  animation-duration: 22s;
+  animation-delay: -6s;
+}
+.wave {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: wave 1.2s ease-in-out infinite alternate;
+}
+.blink {
+  animation: blink 3s steps(1) infinite;
+}
+.paper {
+  transform-box: fill-box;
+  animation: float 3.2s ease-in-out infinite alternate;
+}
+
+@keyframes drift {
+  from {
+    transform: translateX(-2.5%);
+  }
+  to {
+    transform: translateX(2.5%);
+  }
+}
+@keyframes bob {
+  to {
+    transform: translateY(-1cqw);
+  }
+}
+@keyframes fly {
+  from {
+    transform: translateX(-520px);
+  }
+  to {
+    transform: translateX(2100px);
+  }
+}
+@keyframes flap {
+  50% {
+    transform: scaleY(-0.6);
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(0) scale(0.7);
+    opacity: 0.8;
+  }
+  to {
+    transform: translateY(-70px) scale(1.4);
+    opacity: 0;
+  }
+}
+@keyframes walk {
+  to {
+    transform: translateX(140px);
+  }
+}
+@keyframes wave {
+  from {
     transform: rotate(-20deg);
   }
+  to {
+    transform: rotate(25deg);
+  }
+}
+@keyframes blink {
   50% {
-    transform: rotate(20deg);
+    opacity: 0.25;
+  }
+}
+@keyframes float {
+  from {
+    transform: translate(0, 0) rotate(-4deg);
+  }
+  to {
+    transform: translate(14px, -10px) rotate(4deg);
+  }
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.3;
+    transform: scale(0.8);
   }
 }
 
-.cat-waver {
-  transform-origin: bottom left;
-}
-
-.group:hover .cat-waver {
-  animation: cat-wave 1s ease-in-out infinite;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 0ms !important;
+    transition-delay: 0ms !important;
+  }
+  .boil.boiling img + img {
+    opacity: 0;
+  }
 }

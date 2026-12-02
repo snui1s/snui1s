@@ -1,48 +1,30 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Bricolage_Grotesque, Inter } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+const display = Bricolage_Grotesque({ variable: "--font-display", subsets: ["latin"], weight: ["400", "600", "800"] });
+const sans = Inter({ variable: "--font-sans", subsets: ["latin"], weight: ["400", "500", "600"] });
 
 export const metadata: Metadata = {
-  title: "Pawee's Portfolio",
-  description: "Personal website and portfolio of Pawee Indulakshana",
+  metadataBase: new URL("https://snui1s.github.io"),
+  title: { default: "Pawee Indulakshana — AI Engineer", template: "%s — Pawee Indulakshana" },
+  description: "An illustrated purple city. Walk into each building to see Pawee Indulakshana's work, experience, skills and contact details.",
   openGraph: {
-    title: "Pawee's Portfolio",
-    description: "Personal website and portfolio of Pawee Indulakshana",
-    url: "https://snui1s.github.io",
-    siteName: "Pawee's Portfolio",
-    images: [
-      {
-        url: "/profilepic2.jpg",
-        width: 800,
-        height: 600,
-      },
-    ],
+    title: "Pawee Indulakshana — AI Engineer",
+    description: "Walk into a purple city to see projects, experience and skills.",
+    siteName: "Pawee Indulakshana",
+    images: ["/art/og.png"],
     locale: "en_US",
     type: "website",
   },
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
+      <body className={`${display.variable} ${sans.variable}`}>
         {children}
+        <div className="grain" aria-hidden />
       </body>
     </html>
   );
