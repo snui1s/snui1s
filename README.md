@@ -4,7 +4,7 @@
 
 > _Chillin at Lumphini Park._
 
-I'm a **AI Engineer** based in **Bangkok, Thailand**.  
+I'm a **AI Solution Engineer** based in **Bangkok, Thailand**.  
 I don't just write code, I build tools that solve nobody problems.
 
 ---
@@ -25,6 +25,7 @@ Almost everything I build here is **Open Source**. I believe knowledge should be
 ### Portfolio
 You can check out my full background here:
 👉 [**snui1s.com**](https://www.snui1s.com/)
+(WIP)
 
 ---
 
