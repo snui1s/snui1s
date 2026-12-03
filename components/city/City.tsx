@@ -122,7 +122,7 @@ export function City() {
                 {layer.images.map((img) => (
                   <BoilImage key={img.name} img={img} priority={layer.id === "street"} />
                 ))}
-                {layer.id === "mountains" && <SkySprites openToWork={PROFILE.openToWork} />}
+                {layer.id === "mountains" && <SkySprites />}
                 {layer.id === "street" && (
                   <>
                     {ROOM_ORDER.map((id) => (
@@ -141,10 +141,6 @@ export function City() {
       <header className="city-title">
         <h1>{PROFILE.name}</h1>
         <p>{PROFILE.roleLine}</p>
-        <span className="hint">
-          <i aria-hidden />
-          Tap a building to walk in
-        </span>
       </header>
       <PlaceBar onGo={walk} onHover={setHot} />
       <div className={`wash ${washOn ? "wash-on" : ""}`} aria-hidden />

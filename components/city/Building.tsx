@@ -24,15 +24,24 @@ function Label({ l, hit }: { l: ArtLabel; hit: ArtBuilding["hit"] }) {
     rotate: `${l.rotate}deg`,
   };
   const cls = `label ${l.font === "sans" ? "sans" : ""} ${l.vertical ? "vertical" : ""}`;
-  if (l.vertical)
-    return (
-      <span className={cls} style={style} aria-hidden>
-        {[...l.text].map((ch, i) => (
-          <span key={i} style={{ lineHeight: `${30 / 16}cqw` }}>{ch}</span>
-        ))}
-      </span>
-    );
-  return <span className={cls} style={style} aria-hidden>{l.text}</span>;
+  return (
+    <span className={cls} style={style} aria-hidden>
+      {[...l.text].map((ch, i) => (
+        <Letter key={i} ch={ch} i={i} lineHeight={l.vertical ? `${30 / 16}cqw` : undefined} />
+      ))}
+    </span>
+  );
+}
+
+/** One hand-painted letter: each gets one of three wobble patterns and its own phase, so letters jiggle separately. */
+function Letter({ ch, i, lineHeight }: { ch: string; i: number; lineHeight?: string }) {
+  if (ch === " ") return <span className="ch-space"> </span>;
+  const variant = ["", " b", " c"][(i * 7) % 3];
+  return (
+    <span className={`ch${variant}`} style={{ animationDelay: `${-((i * 500 + (i % 2) * 250) % 1500)}ms`, lineHeight }}>
+      {ch}
+    </span>
+  );
 }
 
 export function Building({ id, b, hot, onWalk }: { id: RoomId; b: ArtBuilding; hot: boolean; onWalk: (id: RoomId, e: React.MouseEvent<HTMLAnchorElement>) => void }) {

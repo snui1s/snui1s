@@ -18,7 +18,7 @@ function Sprite({ box, frame = SCENE_BOX, className, children }: { box: Box; fra
   );
 }
 
-function Person({ x, y, s = 1, shirt = "#ff4b3e" }: { x: number; y: number; s?: number; shirt?: string }) {
+function Person({ x, y, s = 1, shirt = "#e8705f" }: { x: number; y: number; s?: number; shirt?: string }) {
   return (
     <g>
       <circle cx={x} cy={y - 19 * s} r={3.6 * s} fill={INK} />
@@ -53,21 +53,9 @@ function Gear({ cx, cy, r, color }: { cx: number; cy: number; r: number; color: 
   );
 }
 
-export function SkySprites({ openToWork }: { openToWork: boolean }) {
-  const banner = openToWork ? "OPEN TO AI ROLES" : "PAWEE · AI ENGINEER";
+export function SkySprites() {
   return (
     <>
-      <Sprite box={{ x: -4, y: 112, w: 300, h: 52 }} className="plane">
-        <g transform="translate(0 140)">
-          <path d="M0 -12 h190 l-6 13 l6 13 h-190 z" fill="#ff4b3e" />
-          <text x="95" y="6" textAnchor="middle" fontFamily="var(--font-sans), sans-serif" fontWeight="700" fontSize="12" letterSpacing="2" fill="#fff6ea">
-            {banner}
-          </text>
-          <path d="M190 1 q18 -4 36 0" stroke="#fff6ea" strokeWidth="1.5" fill="none" />
-          <path d="M226 -6 h52 q14 2 12 9 q-2 7 -14 7 h-50 z" fill="#fff6ea" />
-          <path d="M248 -6 l10 -14 h8 l-4 14 z M244 10 l10 12 h8 l-4 -12 z" fill="#cbb6ff" />
-        </g>
-      </Sprite>
       <Sprite box={{ x: 196, y: 226, w: 50, h: 48 }} className="birds">
         <g fill="none" stroke="#13081f" strokeWidth="2" strokeLinecap="round">
           <g transform="translate(200 250)"><path className="flap" d="M0 0 q6 -6 12 0 q6 -6 12 0" /></g>
@@ -100,7 +88,7 @@ export function FrontSprites() {
         <Cube x={60} y={230} s={50} front="#e6dbff" top="#f7f2ff" side="#c9b4fb" />
       </Sprite>
       <Sprite box={{ x: 1160, y: 134, w: 46, h: 40 }} className="bob-fast">
-        <Cube x={1180} y={170} s={22} front="#ff4b3e" top="#ff9a90" side="#c22e24" dir={-1} />
+        <Cube x={1180} y={170} s={22} front="#e8705f" top="#f2aa9f" side="#b44c40" dir={-1} />
       </Sprite>
       <Sprite box={{ x: 1466, y: 104, w: 58, h: 50 }} className="bob-slow">
         <Cube x={1490} y={150} s={28} front="#e6dbff" top="#f7f2ff" side="#ad92f1" dir={-1} />
@@ -118,7 +106,7 @@ export function BuildingSprites({ id, hit }: { id: RoomId; hit: Box }) {
           <path d={`M248 ${BASE - 158} l6 -8`} stroke={INK} strokeWidth="2" strokeLinecap="round" />
         </Sprite>
         <Sprite box={{ x: 268, y: 257, w: 15, h: 15 }} frame={hit} className="blink">
-          <circle cx={275.1} cy={264.7} r={6} fill="#ff4b3e" />
+          <circle cx={275.1} cy={264.7} r={6} fill="#e8705f" />
         </Sprite>
       </>
     );
@@ -134,11 +122,8 @@ export function BuildingSprites({ id, hit }: { id: RoomId; hit: Box }) {
         <Sprite box={{ x: 991, y: 454, w: 22, h: 22 }} frame={hit} className="smoke s3">
           <circle cx={1002} cy={BASE - 232} r={9} fill="#efe7ff" />
         </Sprite>
-        <Sprite box={{ x: 815, y: 569, w: 48, h: 48 }} frame={hit} className="gear">
-          <Gear cx={839} cy={BASE - 104} r={22} color="#c22e24" />
-        </Sprite>
         <Sprite box={{ x: 810, y: 573, w: 48, h: 48 }} frame={hit} className="gear">
-          <Gear cx={834} cy={BASE - 100} r={22} color="#ff4b3e" />
+          <Gear cx={834} cy={BASE - 100} r={22} color="#e8705f" />
         </Sprite>
       </>
     );

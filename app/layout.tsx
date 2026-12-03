@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { Bricolage_Grotesque, Inter } from "next/font/google";
+import { Baloo_2, Nunito } from "next/font/google";
 import "./globals.css";
 
-const display = Bricolage_Grotesque({ variable: "--font-display", subsets: ["latin"], weight: ["400", "600", "800"] });
-const sans = Inter({ variable: "--font-sans", subsets: ["latin"], weight: ["400", "500", "600"] });
+const display = Baloo_2({ variable: "--font-display", subsets: ["latin"], weight: ["400", "600", "800"] });
+const sans = Nunito({ variable: "--font-sans", subsets: ["latin"], weight: ["400", "500", "600", "700"] });
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://snui1s.github.io"),

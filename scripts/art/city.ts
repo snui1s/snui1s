@@ -77,7 +77,7 @@ function buildBuildings(boil: number): Record<RoomId, BuildingPiece> {
       const f1 = p.box(140, BASE, 150, 80, 60, LIL, 1);
       p.windows(f1.front, 2, 1, 14, 16, 30, 26, 92, 0, 0.5);
       const door = [...qpath([200, 697], [[0, -36, 0, -36], [0, -15, 15, -15], [15, 0, 15, 15], [0, 36, 0, 36]])];
-      p.poly(door, "#ff4b3e"); p.ink(door, 1.4, 0.6);
+      p.poly(door, "#e8705f"); p.ink(door, 1.4, 0.6);
       const f2 = p.box(152, BASE - 80, 138, 70, 60, LIL, -1);
       p.windows(f2.front, 3, 1, 14, 16, 28, 34, 42, 0, 0.45);
       p.windows(f2.side, 2, 1, 8, 16, 16, 30, 26, 0, 0.5);
@@ -108,7 +108,7 @@ function buildBuildings(boil: number): Record<RoomId, BuildingPiece> {
   const p1: Pt = [520 + V.x * 70, BASE - 250 + V.y * 70], p2: Pt = [620 + V.x * 70, BASE - 250 + V.y * 70];
   const experience = building(
     "experience", boil, { x: 395, y: 330, w: 380, h: 380 }, { x: 570, y: 670 },
-    [lbl("EXPERIENCE", 610, p1[1] - 47, 24, { spacing: 1, rotate: -1.2 }), lbl("NOW · AIT", fx + 44, fy - 47, 12, { spacing: 0.5, color: "#ff4b3e", font: "sans" })],
+    [lbl("EXPERIENCE", 610, p1[1] - 47, 24, { spacing: 1, rotate: -1.2 }), lbl("NOW · AIT", fx + 44, fy - 47, 12, { spacing: 0.5, color: "#e8705f", font: "sans" })],
     (p) => p.shadow(408, BASE, 250, 100),
     (p) => {
       const e = p.box(470, BASE, 200, 250, 100, LIL, 1, true);
@@ -148,7 +148,7 @@ function buildBuildings(boil: number): Record<RoomId, BuildingPiece> {
         p.poly(rect(hx, hy - 4, hw + 4, hh + 8), "#3d1f8a", {}, 0);
         p.poly(rect(hx + ix, hy + iy, hw, hh), "#6a43cf");
         p.poly(rect(hx + ix + 112, hy + iy + 8, 46, 30), "#ffb3a8", {}, 1);
-        p.ellipse(hx + ix + 140, hy + iy + 20, 6, 6, "#ff4b3e");
+        p.ellipse(hx + ix + 140, hy + iy + 20, 6, 6, "#e8705f");
         p.stroke(quad([hx + ix + 8, hy + iy + 22], [hx + ix + 56, hy + iy + 25], [hx + ix + 104, hy + iy + 22], 6), "#cbb6ff", 3);
         p.stroke(quad([hx + ix + 8, hy + iy + 42], [hx + ix + 56, hy + iy + 40], [hx + ix + 104, hy + iy + 42], 6), "#cbb6ff", 3);
         const leftWall: Pt[] = [[hx, hy], [hx + ix, hy + iy], [hx + ix, hy + iy + hh], [hx, hy + hh]];
@@ -156,7 +156,7 @@ function buildBuildings(boil: number): Record<RoomId, BuildingPiece> {
         p.poly([[hx, hy + hh], [hx + hw, hy + hh], [hx + hw + ix, hy + hh + iy], [hx + ix, hy + hh + iy]], "#8466dc");
         p.box(hx + 40, hy + hh - 6, 26, 18, 16, CREAM, 1);
         p.box(hx + 90, hy + hh - 12, 34, 14, 22, CORAL, 1);
-        p.person(hx + 150, hy + hh - 4, 1.1, "#ff4b3e");
+        p.person(hx + 150, hy + hh - 4, 1.1, "#e8705f");
       });
       p.ink(rect(hx, hy, hw, hh), 3, 0.6);
       p.signBox(862, BASE - 88, 150, 26);
@@ -170,13 +170,13 @@ function buildBuildings(boil: number): Record<RoomId, BuildingPiece> {
     (p, rnd) => {
       const a = p.box(1140, BASE, 130, 140, 100, LIL, 1);
       const slope = p.gable(1140, BASE - 140, 130, 62, 100, LIL);
-      p.poly(rect(34, 34, 24, 30), "#ff4b3e", { transform: slope }, 1);
+      p.poly(rect(34, 34, 24, 30), "#e8705f", { transform: slope }, 1);
       p.ellipse(52, 50, 2.5, 2.5, "#13081f", { transform: slope });
       p.cat(1236, BASE - 196);
       p.ellipse(1205, BASE - 162, 12, 12, "#fff6ea");
       p.ink([...Array(16)].map((_, i) => [1205 + 12 * Math.cos((i / 16) * Math.PI * 2), BASE - 162 + 12 * Math.sin((i / 16) * Math.PI * 2)] as Pt), 1.4, 0.6);
       p.poly(rect(14, 14, 102, 56), "#6a43cf", { transform: a.front }, 1);
-      const bc = ["#efe7ff", "#ff4b3e", "#cbb6ff", "#fff6ea", "#a88cf2"];
+      const bc = ["#efe7ff", "#e8705f", "#cbb6ff", "#fff6ea", "#a88cf2"];
       for (let i = 0; i < 10; i++) {
         const hgt = 30 + rnd() * 18;
         p.poly(rect(18 + i * 9.6, 66 - hgt, 7 + rnd() * 2, hgt), bc[i % 5], { transform: a.front }, 0.6);
@@ -201,9 +201,9 @@ function buildBuildings(boil: number): Record<RoomId, BuildingPiece> {
       const c = p.box(1380, BASE, 150, 110, 80, LIL, -1);
       p.poly(rect(30, 20, 70, 26), "#d9c9ff", { transform: c.top }, 1);
       p.box(1415, BASE - 48, 80, 50, 5, CREAM, 1);
-      p.stroke([...quad([1417, 601], [1437, 615], [1455, 627], 5), ...quad([1455, 627], [1473, 615], [1493, 601], 5).slice(1)], "#ff4b3e", 4);
+      p.stroke([...quad([1417, 601], [1437, 615], [1455, 627], 5), ...quad([1455, 627], [1473, 615], [1493, 601], 5).slice(1)], "#e8705f", 4);
       p.signBox(1405, BASE - 18, 100, 22);
-      p.cyl(1552, BASE + 2, 15, 56, { top: "#ff9a90", front: "#ff4b3e", side: "#d6362b" });
+      p.cyl(1552, BASE + 2, 15, 56, { top: "#f2aa9f", front: "#e8705f", side: "#c95a4c" });
       p.poly(rect(1544, BASE - 36, 16, 4), "#13081f", {}, 0.2);
     },
   );
@@ -215,10 +215,10 @@ function buildLayers(boil: number): Record<LayerId, Piece[]> {
   const sky = drawPiece("sky", boil, (p) => {
     const stars: [number, number, number, number][] = [[120, 80, 2, 0.7], [340, 40, 1.5, 0.5], [520, 110, 2, 0.6], [760, 60, 1.5, 0.5], [980, 30, 2, 0.7], [1180, 90, 1.5, 0.5], [1420, 50, 2, 0.6], [1540, 130, 1.5, 0.5]];
     p.raw(stars.map(([cx, cy, r, o]) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#fff6ea" opacity="${o}"/>`).join(""));
-    p.ellipse(1250, 300, 120, 120, "#ff4b3e", { opacity: 0.14 });
-    p.ellipse(1250, 300, 70, 70, "#ff4b3e");
-    p.stroke(quad([1200, 280], [1250, 258], [1300, 280], 8), "#ff8a80", 4, { opacity: 0.7 });
-    p.stroke(quad([1196, 310], [1250, 290], [1304, 310], 8), "#ff8a80", 4, { opacity: 0.7 });
+    p.ellipse(1250, 300, 120, 120, "#e8705f", { opacity: 0.14 });
+    p.ellipse(1250, 300, 70, 70, "#e8705f");
+    p.stroke(quad([1200, 280], [1250, 258], [1300, 280], 8), "#f0a093", 4, { opacity: 0.7 });
+    p.stroke(quad([1196, 310], [1250, 290], [1304, 310], 8), "#f0a093", 4, { opacity: 0.7 });
   }, { box: { x: 0, y: 0, w: 1600, h: 440 } });
 
   const range1: Pt[] = [[-150, 640], [200, 500], [380, 590], [540, 450], [720, 590], [900, 470], [1100, 590], [1260, 460], [1440, 580], [1750, 480], [1750, 800], [-150, 800]];
@@ -288,9 +288,9 @@ function buildLayers(boil: number): Record<LayerId, Piece[]> {
   const front = drawPiece("front", boil, (p) => {
     for (const [x, y, s] of [[395, 724, 1.1], [748, 728, 0.9], [1100, 724, 1], [1300, 730, 0.8]]) p.tree(x, y, s);
     for (const [x, y] of [[70, 726], [1530, 726]]) {
-      p.ellipse(x + 14, y - 92, 26, 26, "#ff4b3e", { opacity: 0.18 });
+      p.ellipse(x + 14, y - 92, 26, 26, "#e8705f", { opacity: 0.18 });
       p.stroke([...quad([x, y], [x - 2, y - 46], [x, y - 92], 6), ...quad([x, y - 92], [x + 8, y - 94], [x + 14, y - 90], 3).slice(1)], "#13081f", 4);
-      p.ellipse(x + 14, y - 88, 7, 7, "#ff4b3e");
+      p.ellipse(x + 14, y - 88, 7, 7, "#e8705f");
     }
   });
   const fog = (name: string, pts: Pt[]) =>

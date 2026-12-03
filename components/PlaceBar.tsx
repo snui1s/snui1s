@@ -14,7 +14,7 @@ export function PlaceBar({
   onHover?: (id: RoomId | null) => void;
 }) {
   return (
-    <nav className="place-bar" aria-label="Places in the city">
+    <nav className="place-bar signs" aria-label="Places in the city">
       {ROOM_ORDER.map((id) => (
         <Link
           key={id}
@@ -26,7 +26,6 @@ export function PlaceBar({
           onFocus={() => onHover?.(id)}
           onBlur={() => onHover?.(null)}
         >
-          <b aria-hidden />
           {ROOMS[id].label}
         </Link>
       ))}

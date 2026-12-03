@@ -14,6 +14,10 @@ export interface Project {
   links: ProjectLinks;
   featured: boolean;
   order: number;
+  /** Exhibit text, shown when a gallery frame is zoomed into (featured projects). */
+  about?: string;
+  highlights?: string[];
+  stack?: string[];
 }
 
 export interface SubProject {
@@ -110,6 +114,8 @@ export interface ArtManifest {
   layers: { id: ArtLayerId; depth: number; images: ArtImage[] }[];
   buildings: Record<RoomId, ArtBuilding>;
   rooms: Record<RoomId, ArtImage>;
+  /** Generic gallery paintings for the Work room, used in order by the featured frames. */
+  paintings: ArtImage[];
 }
 
 export interface RoomMeta {

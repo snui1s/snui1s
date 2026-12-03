@@ -9,6 +9,14 @@ export const PROJECTS: Project[] = [
     links: { live: "https://skrut.vercel.app/", repo: "https://github.com/snui1s/skrut_ai_web" },
     featured: true,
     order: 1,
+    about: "A tool that helps recruiters review resumes. Two AI agents read each one: the first scores it, the second checks that score against what the resume actually says and sends it back if it isn't backed by evidence.",
+    highlights: [
+      "Spots transferable skills, not just matching keywords (Vue experience counts toward React).",
+      "Every claim is checked against the resume, so the AI can't invent skills.",
+      "Resumes are processed in memory and deleted right after; nothing is stored.",
+      "Exports results to Excel or CSV in one click.",
+    ],
+    stack: ["Python", "FastAPI", "LangGraph", "LangChain", "OpenAI GPT-4o-mini", "PyMuPDF", "Next.js", "TypeScript", "Tailwind"],
   },
   {
     slug: "pawee-chatbot",
@@ -18,6 +26,13 @@ export const PROJECTS: Project[] = [
     links: { live: "https://pawee-chatbot.onrender.com/", repo: "https://github.com/snui1s/Pawee_ChatBot" },
     featured: true,
     order: 2,
+    about: "An AI assistant that answers questions about my work and experience in Thai or English, using a written summary of my career as its only source.",
+    highlights: [
+      "Saves a visitor's name and email when they want to get in touch.",
+      "Logs questions it couldn't answer, so I know what to add next.",
+      "Remembers the conversation without slowing down.",
+    ],
+    stack: ["Python", "FastAPI", "Gradio", "LangChain", "OpenAI GPT-4o-mini", "Supabase (PostgreSQL)"],
   },
   {
     slug: "kemii",
@@ -27,6 +42,13 @@ export const PROJECTS: Project[] = [
     links: { live: "https://kemii-snails.vercel.app/", repo: "https://github.com/snui1s/Kemii" },
     featured: true,
     order: 3,
+    about: "Builds balanced teams. People take a 50-question personality test and get an RPG-style class. A scoring formula then picks the team mix that covers the needed skills with the least friction, and AI writes the advice for each pairing.",
+    highlights: [
+      "Team matching runs on a statistical formula, not AI guesswork.",
+      "Recalculates the best next teammate as the team grows.",
+      "A Thai-language AI coach explains each pairing.",
+    ],
+    stack: ["Python", "FastAPI", "NumPy", "LangChain", "Google Gemini", "SQLModel", "PostgreSQL", "Next.js", "TypeScript", "TanStack Query", "Tailwind"],
   },
   {
     slug: "raku",

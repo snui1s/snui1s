@@ -2,7 +2,7 @@ import type { Profile } from "./types";
 
 export const PROFILE: Profile = {
   name: "Pawee Indulakshana",
-  roleLine: "AI Engineer · Agents · Automation · Bangkok",
+  roleLine: "AI Solution · Web Dev · Automation · Bangkok",
   location: "Saochingcha, Bangkok",
   email: "p.indulakshana@gmail.com",
   phone: "065-454-9633",

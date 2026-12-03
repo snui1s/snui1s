@@ -16,6 +16,10 @@ test("first-load city budget ≤ 1.5MB", () => {
 test("lit images are not baked into the budget twice", () => {
   expect(Object.values(ART.buildings).every((b) => b.lit.frames[1] === b.lit.frames[0])).toBe(true);
 });
+test("three generic gallery paintings, each with boil frames on disk", () => {
+  expect(ART.paintings).toHaveLength(3);
+  for (const p of ART.paintings) for (const f of [...p.frames, ...p.frames2x]) expect(existsSync(`public${f}`)).toBe(true);
+});
 test("social preview image exists", () => {
   expect(existsSync("public/art/og.png")).toBe(true);
 });

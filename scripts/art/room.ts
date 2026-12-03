@@ -30,10 +30,11 @@ export function buildRoom(id: RoomId, boilSeed: number): Piece {
     p.poly(floor, "#a98df0"); p.ink(floor);
     for (let i = -9; i <= 9; i++) { const xb = 800 + i * 60; p.stroke([[xb, 700], [800 + (xb - 800) * 2.1, 960]], "#8466dc", 2, { opacity: 0.6 }); }
     p.poly(rect(260, 686, 1080, 14), "#8466dc", {}, 1);
-    // window onto the city
+    // window onto the city and a clock — left out of the Work room, whose wall holds the paintings
+    if (id !== "work") {
     p.poly(rect(1080, 190, 190, 210), "#fff6ea", {}, 2); p.ink(rect(1080, 190, 190, 210), 2);
     p.poly(rect(1094, 204, 162, 182), "#6a2fd1", {}, 1);
-    p.ellipse(1210, 260, 20, 20, "#ff4b3e");
+    p.ellipse(1210, 260, 20, 20, "#e8705f");
     for (let i = 0; i < 6; i++) { const h = 30 + rnd() * 70; p.poly(rect(1098 + i * 26, 386 - h, 20, h), "#9d7fe6", {}, 1); }
     p.stroke([[1175, 204], [1175, 386]], "#fff6ea", 7);
     p.stroke([[1094, 296], [1256, 296]], "#fff6ea", 7);
@@ -41,15 +42,16 @@ export function buildRoom(id: RoomId, boilSeed: number): Piece {
     p.ellipse(380, 210, 30, 30, "#fff6ea"); p.ink(ellipse(380, 210, 30, 30), 2, 0.6);
     p.stroke([[380, 210], [380, 192]], INK, 3);
     p.stroke([[380, 210], [392, 216]], INK, 3);
+    }
     // the door you came in through
     const door: Pt[] = [[80, 340], [190, 384], [190, 740], [80, 800]];
     p.poly(door, "#4502ab"); p.ink(door, 2);
-    p.ellipse(172, 560, 5, 5, "#ff4b3e");
+    p.ellipse(172, 560, 5, 5, "#e8705f");
     // lamp
     p.stroke(quad([800, -10], [802, 30], [800, 62], 6), INK, 2);
     p.ellipse(800, 108, 150, 60, "#fff6ea", { opacity: 0.18 });
     const shade: Pt[] = [[770, 62], [830, 62], [856, 98], [744, 98]];
-    p.poly(shade, "#ff4b3e"); p.ink(shade);
+    p.poly(shade, "#e8705f"); p.ink(shade);
     // rug and plant
     p.ellipse(800, 830, 380, 56, c.rug);
     p.ink(ellipse(800, 830, 380, 56, 40), 1.5, 0.4);
@@ -59,7 +61,7 @@ export function buildRoom(id: RoomId, boilSeed: number): Piece {
       p.poly(leaf, "#5b31c4", {}, 0.5); p.ink(leaf, 1.2, 0.5);
     }
     const pot: Pt[] = [[1420, 790], [1490, 790], [1480, 860], [1430, 860]];
-    p.poly(pot, "#ff4b3e"); p.ink(pot);
+    p.poly(pot, "#e8705f"); p.ink(pot);
   }, { box: { x: 0, y: 0, w: 1600, h: 900 } });
   return { name, svg, box };
 }

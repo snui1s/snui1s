@@ -27,7 +27,7 @@ export const ART: ArtManifest = {
             "/art/city/sky/sky-2@2x.webp",
             "/art/city/sky/sky-3@2x.webp"
           ],
-          "bytes2x": 14504
+          "bytes2x": 13380
         }
       ]
     },
@@ -137,7 +137,7 @@ export const ART: ArtManifest = {
             "/art/city/islands/island-a-2@2x.webp",
             "/art/city/islands/island-a-3@2x.webp"
           ],
-          "bytes2x": 11182,
+          "bytes2x": 11138,
           "anim": "bob"
         },
         {
@@ -156,7 +156,7 @@ export const ART: ArtManifest = {
             "/art/city/islands/island-b-2@2x.webp",
             "/art/city/islands/island-b-3@2x.webp"
           ],
-          "bytes2x": 14492,
+          "bytes2x": 14310,
           "anim": "bob-slow"
         },
         {
@@ -175,7 +175,7 @@ export const ART: ArtManifest = {
             "/art/city/islands/island-c-2@2x.webp",
             "/art/city/islands/island-c-3@2x.webp"
           ],
-          "bytes2x": 6126,
+          "bytes2x": 6100,
           "anim": "bob-fast"
         }
       ]
@@ -200,7 +200,7 @@ export const ART: ArtManifest = {
             "/art/city/street/street-2@2x.webp",
             "/art/city/street/street-3@2x.webp"
           ],
-          "bytes2x": 56832
+          "bytes2x": 56854
         }
       ]
     },
@@ -224,7 +224,7 @@ export const ART: ArtManifest = {
             "/art/city/front/front-2@2x.webp",
             "/art/city/front/front-3@2x.webp"
           ],
-          "bytes2x": 15286
+          "bytes2x": 15090
         },
         {
           "name": "fog-left",
@@ -283,7 +283,7 @@ export const ART: ArtManifest = {
           "/art/city/street/work-2@2x.webp",
           "/art/city/street/work-3@2x.webp"
         ],
-        "bytes2x": 36842
+        "bytes2x": 36650
       },
       "lit": {
         "name": "work-lit",
@@ -362,7 +362,7 @@ export const ART: ArtManifest = {
           "/art/city/street/experience-2@2x.webp",
           "/art/city/street/experience-3@2x.webp"
         ],
-        "bytes2x": 45910
+        "bytes2x": 45600
       },
       "lit": {
         "name": "experience-lit",
@@ -428,7 +428,7 @@ export const ART: ArtManifest = {
           "size": 12,
           "rotate": 0,
           "spacing": 0.5,
-          "color": "#ff4b3e",
+          "color": "#e8705f",
           "font": "sans"
         }
       ]
@@ -450,7 +450,7 @@ export const ART: ArtManifest = {
           "/art/city/street/toolbox-2@2x.webp",
           "/art/city/street/toolbox-3@2x.webp"
         ],
-        "bytes2x": 28302
+        "bytes2x": 28526
       },
       "lit": {
         "name": "toolbox-lit",
@@ -528,7 +528,7 @@ export const ART: ArtManifest = {
           "/art/city/street/about-2@2x.webp",
           "/art/city/street/about-3@2x.webp"
         ],
-        "bytes2x": 21262
+        "bytes2x": 21306
       },
       "lit": {
         "name": "about-lit",
@@ -616,7 +616,7 @@ export const ART: ArtManifest = {
           "/art/city/street/contact-2@2x.webp",
           "/art/city/street/contact-3@2x.webp"
         ],
-        "bytes2x": 14672
+        "bytes2x": 14458
       },
       "lit": {
         "name": "contact-lit",
@@ -695,7 +695,7 @@ export const ART: ArtManifest = {
         "/art/rooms/room-work-2@2x.webp",
         "/art/rooms/room-work-3@2x.webp"
       ],
-      "bytes2x": 141340
+      "bytes2x": 131962
     },
     "experience": {
       "name": "room-experience",
@@ -713,7 +713,7 @@ export const ART: ArtManifest = {
         "/art/rooms/room-experience-2@2x.webp",
         "/art/rooms/room-experience-3@2x.webp"
       ],
-      "bytes2x": 130932
+      "bytes2x": 130716
     },
     "toolbox": {
       "name": "room-toolbox",
@@ -731,7 +731,7 @@ export const ART: ArtManifest = {
         "/art/rooms/room-toolbox-2@2x.webp",
         "/art/rooms/room-toolbox-3@2x.webp"
       ],
-      "bytes2x": 137126
+      "bytes2x": 135614
     },
     "about": {
       "name": "room-about",
@@ -749,7 +749,7 @@ export const ART: ArtManifest = {
         "/art/rooms/room-about-2@2x.webp",
         "/art/rooms/room-about-3@2x.webp"
       ],
-      "bytes2x": 132032
+      "bytes2x": 129200
     },
     "contact": {
       "name": "room-contact",
@@ -767,7 +767,63 @@ export const ART: ArtManifest = {
         "/art/rooms/room-contact-2@2x.webp",
         "/art/rooms/room-contact-3@2x.webp"
       ],
-      "bytes2x": 132864
+      "bytes2x": 132376
     }
-  }
+  },
+  "paintings": [
+    {
+      "name": "painting-1",
+      "x": 0,
+      "y": 0,
+      "w": 480,
+      "h": 360,
+      "frames": [
+        "/art/paintings/painting-1-1.webp",
+        "/art/paintings/painting-1-2.webp",
+        "/art/paintings/painting-1-3.webp"
+      ],
+      "frames2x": [
+        "/art/paintings/painting-1-1@2x.webp",
+        "/art/paintings/painting-1-2@2x.webp",
+        "/art/paintings/painting-1-3@2x.webp"
+      ],
+      "bytes2x": 16102
+    },
+    {
+      "name": "painting-2",
+      "x": 0,
+      "y": 0,
+      "w": 480,
+      "h": 360,
+      "frames": [
+        "/art/paintings/painting-2-1.webp",
+        "/art/paintings/painting-2-2.webp",
+        "/art/paintings/painting-2-3.webp"
+      ],
+      "frames2x": [
+        "/art/paintings/painting-2-1@2x.webp",
+        "/art/paintings/painting-2-2@2x.webp",
+        "/art/paintings/painting-2-3@2x.webp"
+      ],
+      "bytes2x": 26596
+    },
+    {
+      "name": "painting-3",
+      "x": 0,
+      "y": 0,
+      "w": 480,
+      "h": 360,
+      "frames": [
+        "/art/paintings/painting-3-1.webp",
+        "/art/paintings/painting-3-2.webp",
+        "/art/paintings/painting-3-3.webp"
+      ],
+      "frames2x": [
+        "/art/paintings/painting-3-1@2x.webp",
+        "/art/paintings/painting-3-2@2x.webp",
+        "/art/paintings/painting-3-3@2x.webp"
+      ],
+      "bytes2x": 12782
+    }
+  ]
 };
