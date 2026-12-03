@@ -43,6 +43,11 @@ test("composition is deterministic per seed", () => {
   expect(JSON.stringify(buildCity(1))).toBe(JSON.stringify(city));
 });
 
+test("the Work room's back wall is clear for the paintings (no window, no clock)", () => {
+  expect(buildRoom("work", 1).svg).not.toContain("#6a2fd1");
+  expect(buildRoom("about", 1).svg).toContain("#6a2fd1");
+});
+
 test("rooms render for every id with their wall colour", () => {
   for (const id of ROOM_ORDER) expect(buildRoom(id, 1).svg).toContain(ROOMS[id].wall);
 });

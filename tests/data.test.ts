@@ -18,6 +18,13 @@ test("at least 3 featured, all personal", () => {
 test("starting featured set", () => {
   expect(splitProjects(PROJECTS).featured.map((p) => p.title)).toEqual(["Skrut AI", "Pawee ChatBot", "Kemii"]);
 });
+test("featured projects carry exhibit text: about, highlights, stack", () => {
+  for (const p of splitProjects(PROJECTS).featured) {
+    expect(p.about?.length).toBeGreaterThan(20);
+    expect(p.highlights?.length).toBeGreaterThan(0);
+    expect(p.stack?.length).toBeGreaterThan(0);
+  }
+});
 test("open to work is off", () => {
   expect(PROFILE.openToWork).toBe(false);
 });

@@ -4,6 +4,33 @@ import { readFileSync } from "node:fs";
 // Reads the production build: run the build first.
 const page = (id: string) => readFileSync(`.next/server/app/${id}.html`, "utf8");
 
+test("work: gallery frames open exhibits by #slug, without JS too", () => {
+  const h = page("work");
+  for (const slug of ["skrut-ai", "pawee-chatbot", "kemii"]) {
+    expect(h).toMatch(new RegExp(`<a[^>]*class="gallery-frame[^"]*"[^>]*href="#${slug}"|<a[^>]*href="#${slug}"[^>]*class="gallery-frame`));
+    expect(h).toMatch(new RegExp(`<section[^>]*id="${slug}"[^>]*class="exhibit|<section[^>]*class="exhibit[^"]*"[^>]*id="${slug}"`));
+  }
+  expect(h).toContain("Built with");
+  expect(h).toContain("Back to the gallery");
+  expect(h).toMatch(/\/art\/paintings\/painting-1(@2x)?\.webp|\/art\/paintings\/painting-1-1/);
+});
+
+test("work: everything hangs in one fixed scene, not a scrolling column", () => {
+  const h = page("work");
+  expect(h).toContain('class="room-scene-box"');
+  expect(h).not.toContain('class="room-content"');
+  expect(h).toMatch(/class="scene-sign"/);
+});
+
+test("work: a tall bookcase with at least 3 shelves", () => {
+  expect(page("work").match(/class="shelf-row/g)?.length).toBeGreaterThanOrEqual(3);
+});
+
+test("work: other projects are books on a shelf", () => {
+  const h = page("work");
+  expect(h.match(/class="book[ "]/g)?.length).toBe(4);
+});
+
 test("work: frames for featured, shelf for the rest", () => {
   const h = page("work");
   for (const t of ["Skrut AI", "Pawee ChatBot", "Kemii", "Raku", "Shiori", "CareerPath AI", "Candidate Scraper"]) expect(h).toContain(t);

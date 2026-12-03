@@ -11,6 +11,7 @@ import { ROOM_ORDER } from "@/app/data/rooms";
 import type { ArtImage, ArtLabel, ArtLayerId, ArtManifest, RoomId } from "@/app/data/types";
 import { buildCity, SCENE, type CityArt, type LayerId, type Piece } from "./city";
 import { buildRoom } from "./room";
+import { buildPaintings } from "./painting";
 
 const OUT = "public/art";
 const SEEDS = [1, 2, 3] as const;
@@ -69,7 +70,10 @@ async function exportAll(cities: CityArt[], opts: Options): Promise<ArtManifest>
   }
   const rooms = {} as Record<RoomId, ArtImage>;
   for (const id of ROOM_ORDER) rooms[id] = await exportPiece(SEEDS.map((s) => buildRoom(id, s)), "rooms", opts.boilLayers === "all", opts.scale2x);
-  return { scene: { width: SCENE.width, height: SCENE.height }, layers, buildings, rooms };
+  const sets = SEEDS.map((s) => buildPaintings(s));
+  const paintings: ArtImage[] = [];
+  for (let k = 0; k < sets[0].length; k++) paintings.push(await exportPiece(sets.map((set) => set[k]), "paintings", opts.boilLayers === "all", opts.scale2x));
+  return { scene: { width: SCENE.width, height: SCENE.height }, layers, buildings, rooms, paintings };
 }
 
 const cityBudget = (m: ArtManifest) =>

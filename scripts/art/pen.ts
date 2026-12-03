@@ -21,7 +21,7 @@ export const INK = "#2b0f6e";
 export const CREAM_FILL = "#fff6ea";
 export const LIL: Palette = { top: "#f7f2ff", front: "#e6dbff", side: "#c9b4fb", left: "#ad92f1" };
 export const BACKSIDE: Palette = { top: "#e9dfff", front: "#b9a2f6", side: "#a088ee", left: "#8d70e2" };
-export const CORAL: Palette = { top: "#ff9a90", front: "#ff4b3e", side: "#d6362b", left: "#c22e24" };
+export const CORAL: Palette = { top: "#f2aa9f", front: "#e8705f", side: "#c95a4c", left: "#b44c40" };
 export const CREAM: Palette = { top: "#ffffff", front: "#fff6ea", side: "#e8dccb", left: "#e0d2bf" };
 export const FAR: Palette = { top: "#b8a0f4", front: "#9a7de6", side: "#8a6cdd", left: "#7f60d6" };
 
@@ -167,7 +167,7 @@ export function createPen(o: PenOptions): Pen {
           const on = rnd() < lit, v = rnd();
           const pts = pen.poly(rect(x, y, w, h), on ? CREAM_FILL : "#7a58d6", { transform: tf }, 1);
           if (!on) litParts.push(tag("polygon", { points: fmt(pts), fill: CREAM_FILL }));
-          if (on && v < 0.3) pen.poly(rect(x, y, w * 0.42, h), "#ff4b3e", { transform: tf }, 0.8);
+          if (on && v < 0.3) pen.poly(rect(x, y, w * 0.42, h), "#e8705f", { transform: tf }, 0.8);
           else if (on && v < 0.5 && w > 16) {
             pen.ellipse(x + w * 0.55, y + h * 0.5, Math.min(w, h) * 0.14, Math.min(w, h) * 0.14, INK, { transform: tf });
             pen.poly(quad([x + w * 0.3, y + h], [x + w * 0.55, y + h * 0.58], [x + w * 0.8, y + h], 6), INK, { transform: tf }, 0.3);
@@ -236,7 +236,7 @@ export function createPen(o: PenOptions): Pen {
       pen.stroke(quad([x + 2 * s, y - 66 * s], [x + 14 * s, y - 68 * s], [x + 18 * s, y - 54 * s], 6), "#9b78ee", 4 * s);
     },
 
-    person(x, y, s = 1, shirt = "#ff4b3e") {
+    person(x, y, s = 1, shirt = "#e8705f") {
       pen.ellipse(x, y - 19 * s, 3.6 * s, 3.6 * s, INK);
       pen.poly([...quad([x - 4.5 * s, y - 8 * s], [x - 4.5 * s, y - 15 * s], [x, y - 15 * s], 4), ...quad([x, y - 15 * s], [x + 4.5 * s, y - 15 * s], [x + 4.5 * s, y - 8 * s], 4).slice(1)], shirt, {}, 0.3);
       pen.stroke([[x - 2.5 * s, y - 8 * s], [x - 3.5 * s, y]], INK, 2 * s);
@@ -260,7 +260,7 @@ export function createPen(o: PenOptions): Pen {
         const t = i / n;
         const x = (1 - t) ** 2 * a[0] + 2 * (1 - t) * t * mid[0] + t * t * b[0];
         const y = (1 - t) ** 2 * a[1] + 2 * (1 - t) * t * mid[1] + t * t * b[1];
-        pen.poly([[x - 5, y], [x + 5, y], [x, y + 11]], i % 2 ? "#ff4b3e" : CREAM_FILL, {}, 0.8);
+        pen.poly([[x - 5, y], [x + 5, y], [x, y + 11]], i % 2 ? "#e8705f" : CREAM_FILL, {}, 0.8);
       }
     },
 
